@@ -12,6 +12,7 @@ import { Subscription } from 'rxjs';
 export class AppComponent implements OnInit, OnDestroy {
   title = 'e-com-app';
   showNavbar = true;
+  currentPath = '/';
   private routeSub?: Subscription;
 
   constructor(private router: Router) {}
@@ -33,5 +34,10 @@ export class AppComponent implements OnInit, OnDestroy {
     const role = (localStorage.getItem('role') || '').trim();
     const isLoggedIn = !!role;
     this.showNavbar = !isLoggedIn;
+    this.currentPath = (this.router.url || '/').split('?')[0];
+  }
+
+  get showLanding(): boolean {
+    return this.showNavbar && (this.currentPath === '/' || this.currentPath === '');
   }
 }

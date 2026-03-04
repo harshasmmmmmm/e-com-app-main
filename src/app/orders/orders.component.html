@@ -11,28 +11,92 @@
     <div class="state" *ngIf="loading">Loading...</div>
     <div class="state error" *ngIf="errorMsg">{{ errorMsg }}</div>
 
-    <div class="list" *ngIf="!loading && orders.length > 0">
-      <div class="order" *ngFor="let o of orders">
-        <div class="row">
-          <div>
-            <div class="oid">Order #{{ o.orderId }}</div>
-            <div class="meta">Product: {{ o.productId }} | Qty: {{ o.quantity }}</div>
-            <div class="meta">Status: {{ o.orderStatus }} | Paid: {{ o.paid }}</div>
-            <div class="meta">Date: {{ o.orderDate }}</div>
-          </div>
+   <div class="list" *ngIf="!loading && orders.length > 0">
 
-          <div class="right">
-            <div class="amt">₹ {{ o.orderValue }}</div>
+  <div class="order" *ngFor="let o of orders">
 
-            <button class="btn" *ngIf="!o.paid" (click)="goPay(o)">
-              Pay Now
-            </button>
+    <div class="row">
 
-            <div class="paid" *ngIf="o.paid">Paid ✅</div>
-          </div>
-        </div>
+      <div>
+        <div class="oid">Order #{{ o.orderId }}</div>
+        <div class="meta">Product: {{ o.productId }} | Qty: {{ o.quantity }}</div>
+        <div class="meta">Status: {{ o.orderStatus }} | Paid: {{ o.paid }}</div>
+        <div class="meta">Date: {{ o.orderDate }}</div>
       </div>
+
+      <div class="right">
+
+        <div class="amt">₹ {{ o.orderValue }}</div>
+
+        <button class="btn" *ngIf="!o.paid" (click)="goPay(o)">
+          Pay Now
+        </button>
+
+        <div class="paid" *ngIf="o.paid">Paid ✅</div>
+
+        <div class="actions">
+
+          <button (click)="view(o)">View</button>
+
+          <button (click)="track(o)">Track</button>
+
+          <button (click)="cancel(o)" *ngIf="o.orderStatus==='PLACED'">
+            Cancel
+          </button>
+
+          <button (click)="invoice(o)">
+            Invoice
+          </button>
+
+        </div>
+
+      </div>
+
     </div>
+
+    <!-- ✅ PROGRESS TRACKER INSIDE ORDER -->
+
+    <div class="progress-container">
+
+      <div class="progress-step">
+        <div class="circle done"></div>
+        <div class="label">Placed</div>
+      </div>
+
+      <div class="progress-line" [class.done]="o.paid"></div>
+
+      <div class="progress-step">
+        <div class="circle" [class.done]="o.paid"></div>
+        <div class="label">Paid</div>
+      </div>
+
+      <div class="progress-line"
+           [class.done]="o.orderStatus === 'SHIPPED' || o.orderStatus === 'DELIVERED'">
+      </div>
+
+      <div class="progress-step">
+        <div class="circle"
+             [class.done]="o.orderStatus === 'SHIPPED' || o.orderStatus === 'DELIVERED'">
+        </div>
+        <div class="label">Shipped</div>
+      </div>
+
+      <div class="progress-line"
+           [class.done]="o.orderStatus === 'DELIVERED'">
+      </div>
+
+      <div class="progress-step">
+        <div class="circle"
+             [class.done]="o.orderStatus === 'DELIVERED'">
+        </div>
+        <div class="label">Delivered</div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
 
     <div class="state" *ngIf="!loading && orders.length === 0">
       No orders yet.

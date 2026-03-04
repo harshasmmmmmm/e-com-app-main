@@ -51,4 +51,52 @@ export class OrdersComponent implements OnInit {
     { queryParams: { amount: order.orderValue } }
   );
 }
+cancel(order:any){
+
+  if(!confirm("Cancel this order?")) return;
+
+  this.orderApi.cancel(order.orderId).subscribe({
+    next:()=>{
+      alert("Order cancelled");
+      this.load();
+    },
+    error:()=>{
+      alert("Cannot cancel order");
+    }
+  });
+
+}
+
+track(order:any){
+  alert("Order Status: "+order.orderStatus);
+}
+
+view(order:any){
+  this.router.navigate(['/order-details',order.orderId]);
+}
+
+invoice(order:any){
+
+  const text =
+`Order ID: ${order.orderId}
+Product: ${order.productId}
+Qty: ${order.quantity}
+Amount: ₹${order.orderValue}
+Status: ${order.orderStatus}`;
+
+  const blob = new Blob([text],{type:'text/plain'});
+  const url = window.URL.createObjectURL(blob);
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = "invoice_"+order.orderId+".txt";
+  a.click();
+}
+formatDate(d: string) {
+  return new Date(d).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+}
 }

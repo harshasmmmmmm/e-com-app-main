@@ -34,4 +34,11 @@ export class OrderApiService {
       responseType: 'text'
     });
   }
+  cancel(orderId: number) {
+  return this.http.put(`/orders/cancel/${orderId}`, {});
+}
+
+getOrder(orderId:number){
+  return this.http.get(`/orders/${orderId}`);
+}
 }
