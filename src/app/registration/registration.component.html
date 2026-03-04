@@ -1,0 +1,62 @@
+<div class="auth-container">
+  <div class="auth-card">
+
+    <h2>Complete Registration</h2>
+
+    <!-- CUSTOMER -->
+    <div *ngIf="role === 'CUSTOMER'">
+
+      <input type="text" placeholder="Name"
+             [(ngModel)]="form.customerName"
+             name="customerName">
+
+      <input type="text" placeholder="Mobile"
+             [(ngModel)]="form.mobileNumber"
+             name="mobileNumber">
+
+      <input type="email" placeholder="Email"
+             [(ngModel)]="form.email"
+             name="email">
+
+      <input type="text" placeholder="Address"
+             [(ngModel)]="form.address"
+             name="address">
+
+    </div>
+
+    <!-- VENDOR -->
+    <div *ngIf="role === 'VENDOR'">
+
+       <input type="text"
+         placeholder="Vendor Name"
+         [(ngModel)]="form.vendorName"
+         name="vendorName"
+         required>
+
+  <input type="text"
+         placeholder="Category"
+         [(ngModel)]="form.category"
+         name="category"
+         required>
+
+  <input type="email"
+         placeholder="Email"
+         [(ngModel)]="form.email"
+         name="email">
+
+  <input type="text"
+         placeholder="Address"
+         [(ngModel)]="form.address"
+         name="address">
+
+  <input type="text"
+         placeholder="Mobile Number"
+         [(ngModel)]="form.mobileNumber"
+         name="mobileNumber">
+       
+    </div>
+
+    <button (click)="submit()">Submit</button>
+
+  </div>
+</div>

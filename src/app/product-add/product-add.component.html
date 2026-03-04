@@ -1,0 +1,70 @@
+<div class="add-shell">
+  <section class="add-card">
+    <header class="add-head">
+      <p class="eyebrow">Catalog</p>
+      <h3>Add Product</h3>
+      <p class="sub">Create a new product with details and optional image upload.</p>
+    </header>
+
+    <form class="add-form" (ngSubmit)="submit()">
+      <div class="field-grid">
+        <label class="field">
+          <span>Product Name</span>
+          <input
+            name="productName"
+            [(ngModel)]="form.productName"
+            placeholder="Enter product name"
+            required />
+        </label>
+
+        <label class="field">
+          <span>Category</span>
+          <input
+            name="category"
+            [(ngModel)]="form.category"
+            placeholder="e.g. Electronics" />
+        </label>
+
+        <label class="field field-full">
+          <span>Description</span>
+          <textarea
+            name="description"
+            [(ngModel)]="form.description"
+            placeholder="Write a short product description"
+            required></textarea>
+        </label>
+
+        <label class="field">
+          <span>Price</span>
+          <input
+            type="number"
+            name="price"
+            [(ngModel)]="form.price"
+            placeholder="0"
+            min="0"
+            step="0.01"
+            required />
+        </label>
+
+        <label class="field file-field">
+          <span>Upload Image</span>
+          <input type="file" accept="image/*" (change)="onFileChange($event)" />
+        </label>
+      </div>
+
+      <div *ngIf="previewUrl" class="preview-card">
+        <p>Image Preview</p>
+        <img [src]="previewUrl" alt="Selected product preview" />
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="loading">
+          {{ loading ? 'Saving...' : 'Save Product' }}
+        </button>
+      </div>
+    </form>
+
+    <p *ngIf="errorMsg" class="status status-error">{{ errorMsg }}</p>
+    <p *ngIf="successMsg" class="status status-success">{{ successMsg }}</p>
+  </section>
+</div>

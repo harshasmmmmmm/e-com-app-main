@@ -1,0 +1,51 @@
+<div class="page">
+  <header class="topbar">
+    <div class="left">
+      <div class="logo">E</div>
+      <div>
+        <div class="title">My Favorites</div>
+        <div class="subtitle">{{ items.length }} saved products</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="ghost" (click)="continueShopping()">Continue Shopping</button>
+      <button type="button" class="btn" (click)="openCart()">Cart</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="state error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+    <div class="empty" *ngIf="items.length === 0">
+      <h3>No favorites yet</h3>
+      <p>Tap the heart icon on products to save them here.</p>
+      <button type="button" class="btn" (click)="continueShopping()">Go to Products</button>
+    </div>
+
+    <section *ngIf="items.length > 0">
+      <div class="top-actions">
+        <button type="button" class="ghost danger" (click)="clearAll()">Clear all</button>
+      </div>
+
+      <div class="grid">
+        <article class="card" *ngFor="let p of items">
+          <div class="img-wrap">
+            <img [src]="productService.imageUrl(p.productId)" alt="product" (error)="hideBrokenImage($event)" />
+          </div>
+
+          <div class="body">
+            <div class="name">{{ p.productName }}</div>
+            <div class="meta">{{ p.category }} | {{ p.vendorName }}</div>
+            <div class="price">Rs {{ p.price }}</div>
+
+            <div class="row">
+              <button type="button" class="btn" (click)="addToCart(p)">Add to Cart</button>
+              <button type="button" class="ghost danger" (click)="removeFavorite(p.productId)">Remove</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>

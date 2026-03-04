@@ -1,0 +1,5 @@
+{
+  "/auth": { "target": "http://localhost:8060", "secure": false, "changeOrigin": true },
+  "/customers": { "target": "http://localhost:8060", "secure": false, "changeOrigin": true },
+  "/vendors": { "target": "http://localhost:8060", "secure": false, "changeOrigin": true }
+}

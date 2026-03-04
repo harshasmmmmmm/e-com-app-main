@@ -1,0 +1,96 @@
+<div class="page">
+
+  <header class="topbar">
+    <div class="left">
+      <div class="logo">E</div>
+      <div>
+        <div class="title">Shopping Cart</div>
+        <div class="subtitle">{{ items.length }} items</div>
+      </div>
+    </div>
+
+    <div class="right">
+      <button class="ghost" (click)="continueShopping()">&larr; Continue Shopping</button>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <div class="state" *ngIf="loading">Loading cart...</div>
+    <div class="state error" *ngIf="errorMsg">{{ errorMsg }}</div>
+    <div class="state ok" *ngIf="successMsg">{{ successMsg }}</div>
+
+    <div class="empty" *ngIf="loaded && !loading && items.length === 0">
+      <h3>Your cart is empty</h3>
+      <p>Add products from the shop and they will appear here.</p>
+      <button class="btn" (click)="continueShopping()">Go to Shop</button>
+    </div>
+
+    <div class="grid" *ngIf="!loading && items.length > 0">
+
+      <section class="items">
+        <div class="item" *ngFor="let it of items">
+
+          <div class="img">
+            <img [src]="productService.imageUrl(it.productId)" (error)="hideBrokenImage($event)" />
+          </div>
+
+          <div class="info">
+            <div class="name">{{ it.productName || ('Product #' + it.productId) }}</div>
+
+            <div class="meta">
+              <span>{{ it.category || 'Category' }}</span>
+              <span class="dot">&bull;</span>
+              <span>{{ it.vendorName || 'Vendor' }}</span>
+            </div>
+
+            <div class="row">
+              <div class="price">Rs {{ it.price || 0 }}</div>
+
+              <div class="qty">
+                <button type="button" class="qty-btn" (click)="$event.stopPropagation(); dec(it)">-</button>
+                <span class="qty-val">{{ it.quantity }}</span>
+                <button type="button" class="qty-btn" (click)="$event.stopPropagation(); inc(it)">+</button>
+              </div>
+
+              <div class="line-total">
+                Rs {{ lineTotal(it) }}
+              </div>
+
+              <button class="link danger" (click)="remove(it.productId)">Remove</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <aside class="summary">
+        <h3>Price Details</h3>
+
+        <div class="sumrow">
+          <span>Subtotal</span>
+          <b>Rs {{ subtotal }}</b>
+        </div>
+
+        <div class="sumrow">
+          <span>Delivery</span>
+          <b>Rs {{ delivery }}</b>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="sumrow total">
+          <span>Total</span>
+          <b>Rs {{ total }}</b>
+        </div>
+
+        <p class="note" *ngIf="delivery === 0 && subtotal > 0">Free delivery unlocked</p>
+        <p class="note" *ngIf="delivery > 0">Add Rs {{ 999 - subtotal }} more for free delivery</p>
+
+        <button class="btn primary" (click)="checkout()">Proceed to Checkout</button>
+        <button class="ghost" (click)="continueShopping()">Continue Shopping</button>
+      </aside>
+
+    </div>
+  </main>
+</div>

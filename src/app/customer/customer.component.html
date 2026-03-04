@@ -1,0 +1,125 @@
+<div class="page">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="brand-text">
+        <div class="title">E-Mart</div>
+        <div class="subtitle">Shop smart, shop fast</div>
+      </div>
+    </div>
+
+    <div class="search">
+      <input
+        type="text"
+        placeholder="Search products, brands and more..."
+        [(ngModel)]="q"
+        (input)="applyFilters()"
+      />
+      <button class="ghost" type="button" (click)="clearSearch()" *ngIf="q">x</button>
+    </div>
+
+    <div class="right">
+      <button class="icon-btn" type="button" (click)="openFavorites()">
+        <span class="icon">&#9829;</span>
+        <span class="label">Favorites</span>
+        <span class="count" *ngIf="favoritesCount > 0">{{ favoritesCount }}</span>
+      </button>
+
+      <button class="icon-btn" type="button" (click)="openCart()">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 4h2l2.2 9.2a2 2 0 0 0 2 1.5h7.9a2 2 0 0 0 2-1.6L21 7H7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="10" cy="19" r="1.7" fill="currentColor"></circle>
+          <circle cx="18" cy="19" r="1.7" fill="currentColor"></circle>
+        </svg>
+        <span class="label">Cart</span>
+        <span class="count" *ngIf="cartCount > 0">{{ cartCount }}</span>
+      </button>
+
+      <div class="chip">Hi, {{ username }}</div>
+      <button class="btn" type="button" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <section class="filters">
+    <div class="chips">
+      <button
+        type="button"
+        class="chip-btn"
+        *ngFor="let c of categories"
+        [class.active]="selectedCategory === c"
+        (click)="selectCategory(c)"
+      >
+        {{ c }}
+      </button>
+    </div>
+
+    <label class="toggle">
+      <input type="checkbox" [(ngModel)]="activeOnly" (change)="applyFilters()" />
+      <span>Active only</span>
+    </label>
+  </section>
+
+  <main class="content">
+    <div class="state" *ngIf="loading">Loading products...</div>
+    <div class="state error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+    <div class="grid" *ngIf="!loading && view.length > 0">
+      <div class="card" *ngFor="let p of view">
+        <div class="img-wrap">
+          <button type="button" class="fav-btn" (click)="toggleFavorite(p)">
+            <span [innerHTML]="isFavorite(p.productId) ? '&#9829;' : '&#9825;'"></span>
+          </button>
+          <img [src]="productService.imageUrl(p.productId)" alt="product" (error)="hideBrokenImage($event)" />
+          <span class="badge" [class.off]="!p.active">{{ p.active ? 'In Stock' : 'Unavailable' }}</span>
+        </div>
+
+        <div class="card-body">
+          <div class="name" title="{{ p.productName }}">{{ p.productName }}</div>
+          <div class="meta">
+            <span class="cat">{{ p.category }}</span>
+            <span class="dot">|</span>
+            <span class="vendor">{{ p.vendorName }}</span>
+          </div>
+
+          <div class="desc" title="{{ p.description }}">{{ p.description }}</div>
+
+          <div class="bottom">
+            <div class="price">Rs {{ p.price }}</div>
+            <button class="btn" type="button" [disabled]="!p.active" (click)="addToCart(p)">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="state" *ngIf="loaded && !loading && view.length === 0">
+      No products found.
+    </div>
+  </main>
+
+  <nav class="mobile-nav">
+    <button type="button" class="mobile-nav-item active">
+      <span class="m-icon">&#8962;</span>
+      <span class="m-label">Home</span>
+    </button>
+    <button type="button" class="mobile-nav-item" (click)="openFavorites()">
+      <span class="m-icon">&#9825;</span>
+      <span class="m-label">Fav</span>
+      <span class="m-count" *ngIf="favoritesCount > 0">{{ favoritesCount }}</span>
+    </button>
+    <button type="button" class="mobile-nav-item" (click)="openCart()">
+      <svg class="m-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 4h2l2.2 9.2a2 2 0 0 0 2 1.5h7.9a2 2 0 0 0 2-1.6L21 7H7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle cx="10" cy="19" r="1.7" fill="currentColor"></circle>
+        <circle cx="18" cy="19" r="1.7" fill="currentColor"></circle>
+      </svg>
+      <span class="m-label">Cart</span>
+      <span class="m-count" *ngIf="cartCount > 0">{{ cartCount }}</span>
+    </button>
+    <button type="button" class="mobile-nav-item" (click)="logout()">
+      <span class="m-icon">&#10162;</span>
+      <span class="m-label">Logout</span>
+    </button>
+  </nav>
+</div>

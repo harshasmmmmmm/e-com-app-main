@@ -1,0 +1,27 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <h2>Signup</h2>
+
+    <form (ngSubmit)="register()">
+
+      <input type="text" placeholder="Username"
+             [(ngModel)]="form.username" name="username" required />
+
+      <input type="password" placeholder="Password"
+             [(ngModel)]="form.password" name="password" required />
+
+      <select [(ngModel)]="form.role" name="role" required>
+        <option value="">Select Role</option>
+        <option value="CUSTOMER">Customer</option>
+        <option value="VENDOR">Vendor</option>
+      </select>
+
+      <button type="submit">Register</button>
+    </form>
+
+    <p>
+      Already have an account?
+      <a routerLink="/login">Login</a>
+    </p>
+  </div>
+</div>

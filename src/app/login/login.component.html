@@ -1,0 +1,44 @@
+<div class="auth-container">
+  <div class="auth-shell">
+    <section class="auth-visual">
+      <div class="visual-badge">Secure Access</div>
+      <h1>Welcome back.</h1>
+      <p>Log in to manage products, vendors, and orders from one streamlined dashboard.</p>
+      <div class="visual-stats">
+        <div class="stat-card">
+          <span>4.9x</span>
+          <small>Faster updates</small>
+        </div>
+        <div class="stat-card">
+          <span>120+</span>
+          <small>Active vendors</small>
+        </div>
+      </div>
+    </section>
+
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>Login</h2>
+        <p>Use your credentials to continue.</p>
+      </div>
+
+      <form (ngSubmit)="login()">
+        <label class="field">
+          <span>Username</span>
+          <input type="text" placeholder="e.g. alex.smith" [(ngModel)]="form.username" name="username" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" placeholder="Enter your password" [(ngModel)]="form.password" name="password" required />
+        </label>
+
+        <button type="submit">Login</button>
+      </form>
+
+      <p class="auth-footer">
+        Don’t have an account?
+        <a routerLink="/signup">Signup</a>
+      </p>
+    </div>
+  </div>
+</div>

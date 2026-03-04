@@ -1,0 +1,201 @@
+:host {
+  --bg-1: #f3f8ff;
+  --bg-2: #ffffff;
+  --ink-1: #12213a;
+  --ink-2: #4b5b79;
+  --line: #dbe5f5;
+  --accent: #155dfc;
+  --accent-2: #0b3db3;
+  --err-bg: #ffe7ef;
+  --err-ink: #9f1239;
+  --ok-bg: #e7f8ee;
+  --ok-ink: #146c3b;
+  display: block;
+}
+
+.add-shell {
+  min-height: 100vh;
+  padding: clamp(1rem, 2vw, 2rem);
+  background:
+    radial-gradient(circle at 12% 16%, #dfe9ff 0%, transparent 46%),
+    radial-gradient(circle at 88% 8%, #e7eeff 0%, transparent 42%),
+    linear-gradient(160deg, var(--bg-1), var(--bg-2));
+}
+
+.add-card {
+  max-width: 860px;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(6px);
+  padding: clamp(1rem, 2.8vw, 1.8rem);
+  box-shadow: 0 12px 30px rgba(18, 33, 58, 0.09);
+}
+
+.add-head h3 {
+  margin: 0.15rem 0;
+  color: var(--ink-1);
+  font-size: clamp(1.35rem, 2.7vw, 1.8rem);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sub {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.add-form {
+  margin-top: 1rem;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.field span {
+  font-size: 0.84rem;
+  color: #294a7d;
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  border: 1px solid #cfdbf3;
+  border-radius: 12px;
+  background: #fff;
+  color: #11203a;
+  padding: 0.72rem 0.82rem;
+  font: inherit;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(21, 93, 252, 0.15);
+}
+
+.field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.field-full {
+  grid-column: 1 / -1;
+}
+
+.file-field input {
+  padding: 0.55rem;
+}
+
+.preview-card {
+  margin-top: 1rem;
+  border: 1px solid #d9e4f7;
+  border-radius: 14px;
+  background: #f8fbff;
+  padding: 0.8rem;
+  max-width: 260px;
+}
+
+.preview-card p {
+  margin: 0 0 0.5rem;
+  color: #315283;
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+
+.preview-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid #deE7F8;
+}
+
+.form-actions {
+  margin-top: 1rem;
+}
+
+.btn {
+  border: none;
+  border-radius: 10px;
+  padding: 0.68rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-2);
+}
+
+.status {
+  margin: 0.9rem 0 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  padding: 0.72rem 0.9rem;
+  font-weight: 600;
+}
+
+.status-error {
+  background: var(--err-bg);
+  color: var(--err-ink);
+  border-color: #ffbfd2;
+}
+
+.status-success {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  border-color: #b9ebcc;
+}
+
+@media (max-width: 760px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .add-card {
+    border-radius: 16px;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}

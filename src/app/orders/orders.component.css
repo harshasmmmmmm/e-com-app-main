@@ -1,0 +1,26 @@
+.page{ min-height:100vh; background:#f6f7fb; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:#111827; }
+.topbar{ position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 18px; background:#fff; border-bottom:1px solid #e5e7eb; }
+.left{ display:flex; align-items:center; gap:12px; }
+.logo{ width:40px; height:40px; border-radius:12px; background:#111827; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; }
+.title{ font-weight:900; }
+.subtitle{ font-size:12px; color:#6b7280; }
+.content{ padding:16px 18px 24px; }
+
+.state{ padding:12px 14px; background:#fff; border:1px solid #e5e7eb; border-radius:14px; margin-bottom:12px; color:#374151; }
+.state.error{ border-color:#fecaca; background:#fff1f2; color:#991b1b; }
+
+.list{ display:flex; flex-direction:column; gap:12px; }
+.order{ background:#fff; border:1px solid #e5e7eb; border-radius:16px; padding:14px; }
+.row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.oid{ font-weight:900; }
+.meta{ color:#6b7280; font-size:12px; margin-top:3px; }
+.amt{ font-weight:900; font-size:16px; }
+.ghost{
+  border:1px solid #e5e7eb;
+  background:#fff;
+  color:#111827;
+  padding:10px 14px;
+  border-radius:12px;
+  font-weight:900;
+  cursor:pointer;
+}

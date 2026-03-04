@@ -1,0 +1,61 @@
+<div class="page">
+  <div class="box">
+
+    <h2>Complete Payment</h2>
+    <p>Order ID: {{ orderId }}</p>
+    <!-- <p>Amount: ₹ {{ amount }}</p> -->
+
+    <div *ngIf="errorMsg" class="error">{{ errorMsg }}</div>
+    <div *ngIf="successMsg" class="success">{{ successMsg }}</div>
+
+    <label>Select Mode</label>
+    <!-- <select [(ngModel)]="mode">
+      <option value="CARD">Card</option>
+      <option value="UPI">UPI</option>
+      <option value="NETBANKING">Net Banking</option>
+    </select> -->
+
+    <!-- CARD -->
+    <!-- <div *ngIf="mode === 'CARD'">
+      <input placeholder="Card Number" [(ngModel)]="cardNo" />
+    </div> -->
+
+    <!-- UPI -->
+    <!-- <div *ngIf="mode === 'UPI'">
+      <input placeholder="UPI ID" [(ngModel)]="upiId" />
+    </div> -->
+
+    <!-- NETBANKING -->
+    <!-- <div *ngIf="mode === 'NETBANKING'">
+      <input placeholder="Bank Name" [(ngModel)]="bankName" />
+    </div> -->
+
+    <!-- <button (click)="pay()" [disabled]="loading">
+      {{ loading ? 'Processing...' : 'Pay Now' }}
+    </button> -->
+
+  </div>
+  <div class="page">
+  <div class="box">
+
+    <h2>Pay with Razorpay (TEST)</h2>
+
+    <p>Order ID: <b>{{ orderId }}</b></p>
+
+    <div *ngIf="errorMsg" class="error">{{ errorMsg }}</div>
+    <div *ngIf="successMsg" class="success">{{ successMsg }}</div>
+
+    <button (click)="payNow()" [disabled]="loading">
+      {{ loading ? 'Opening Razorpay...' : 'Pay Now' }}
+    </button>
+
+    <button class="ghost" type="button" (click)="back()">Back</button>
+
+    <div class="hint">
+      <p><b>Test Card:</b> 4111 1111 1111 1111</p>
+      <p><b>CVV:</b> 123 &nbsp; <b>OTP:</b> 123456</p>
+    </div>
+
+  </div>
+</div>
+</div>

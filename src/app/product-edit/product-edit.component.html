@@ -1,0 +1,36 @@
+<h3>Edit Product</h3>
+
+<p *ngIf="errorMsg" style="color:red">{{ errorMsg }}</p>
+<p *ngIf="successMsg" style="color:green">{{ successMsg }}</p>
+
+<div style="margin-bottom: 10px;">
+  <p><b>Current Image</b></p>
+ <img
+  [src]="productService.imageUrl(id)"
+  width="140"
+  (error)="hideBrokenImage($event)" />
+</div>
+
+<form (ngSubmit)="save()">
+  <input name="productName" [(ngModel)]="form.productName" placeholder="Product Name" required />
+  <input name="category" [(ngModel)]="form.category" placeholder="Category" required />
+
+  <textarea name="description" [(ngModel)]="form.description" placeholder="Description" required></textarea>
+
+  <input type="number" name="price" [(ngModel)]="form.price" placeholder="Price" required />
+
+  <div style="margin-top:12px;">
+    <label><b>Change Image (optional)</b></label><br />
+    <input type="file" accept="image/*" (change)="onFileChange($event)" />
+  </div>
+
+  <div *ngIf="previewUrl" style="margin-top:10px;">
+    <p>New Image Preview:</p>
+    <img [src]="previewUrl" width="140" />
+  </div>
+
+  <div style="margin-top:12px;">
+    <button type="submit" [disabled]="loading">{{ loading ? 'Updating...' : 'Update' }}</button>
+    <button type="button" (click)="cancel()">Cancel</button>
+  </div>
+</form>

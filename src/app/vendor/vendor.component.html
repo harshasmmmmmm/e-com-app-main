@@ -1,0 +1,80 @@
+<div class="vendor-shell">
+  <section class="vendor-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Control Center</p>
+      <h2>Vendor Dashboard</h2>
+      <p class="hero-subtitle">Welcome {{ username }} <span class="dot">•</span> Store: {{ vendorName }}</p>
+    </div>
+
+    <div class="hero-actions">
+      <button class="btn btn-primary" (click)="goAddProduct()">Add Product</button>
+      <button class="btn btn-neutral" (click)="loadMyProducts()">Refresh</button>
+      <button class="btn btn-danger" (click)="logout()">Logout</button>
+    </div>
+  </section>
+
+  <p *ngIf="errorMsg" class="status status-error">{{ errorMsg }}</p>
+  <p *ngIf="successMsg" class="status status-success">{{ successMsg }}</p>
+
+  <section *ngIf="products.length > 0" class="catalog-card">
+    <div class="catalog-head">
+      <h3>My Products</h3>
+      <p>{{ products.length }} items</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="product-table">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Active</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let p of products">
+            <td data-label="Image">
+              <div class="product-image">
+                <img
+                  [src]="productService.imageUrl(p.productId)"
+                  width="64"
+                  height="64"
+                  alt="{{ p.productName }}"
+                  (error)="hideBrokenImage($event)" />
+              </div>
+            </td>
+            <td data-label="ID">{{ p.productId }}</td>
+            <td data-label="Name" class="name-cell">{{ p.productName }}</td>
+            <td data-label="Category">{{ p.category }}</td>
+            <td data-label="Price" class="price-cell">{{ p.price | currency:'INR':'symbol':'1.0-2' }}</td>
+            <td data-label="Active">
+              <span class="badge" [ngClass]="p.active ? 'badge-live' : 'badge-muted'">
+                {{ p.active ? 'Yes' : 'No' }}
+              </span>
+            </td>
+            <td data-label="Actions">
+              <div class="row-actions">
+                <button class="btn btn-small btn-neutral" (click)="edit(p)">Edit</button>
+                <button class="btn btn-small btn-danger" (click)="delete(p)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section *ngIf="loaded && products.length === 0" class="empty-state">
+    <h3>No products yet</h3>
+    <p>Start by adding your first product to your catalog.</p>
+    <button class="btn btn-primary" (click)="goAddProduct()">Add Product</button>
+  </section>
+
+  <router-outlet></router-outlet>
+</div>
+

@@ -1,0 +1,20 @@
+<div class="app-shell">
+  <nav class="navbar" *ngIf="showNavbar">
+    <div class="nav-brand">
+      <span class="brand-mark">E</span>
+      <div class="brand-text">
+        <div class="brand-title">E-Commerce Portal</div>
+        <div class="brand-subtitle">Vendor | Customer | Admin</div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <a class="nav-link" routerLink="/login">Login</a>
+      <a class="nav-link nav-cta" routerLink="/signup">Signup</a>
+    </div>
+  </nav>
+
+  <main class="page-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

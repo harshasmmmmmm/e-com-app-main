@@ -1,0 +1,65 @@
+<div class="page">
+  <header class="topbar">
+    <div class="left">
+      <div class="logo">E</div>
+      <div>
+        <div class="title">Checkout</div>
+        <div class="subtitle">{{ items.length }} items</div>
+      </div>
+    </div>
+    <button class="ghost" (click)="backToCart()">← Back to Cart</button>
+  </header>
+
+  <main class="content">
+    <div class="state" *ngIf="loading">Loading...</div>
+    <div class="state error" *ngIf="errorMsg">{{ errorMsg }}</div>
+    <div class="state ok" *ngIf="successMsg">{{ successMsg }}</div>
+
+    <div class="grid" *ngIf="!loading">
+      <!-- Address -->
+      <section class="card">
+        <h3>Delivery Address</h3>
+
+        <div class="row2">
+          <input [(ngModel)]="address.fullName" placeholder="Full Name" />
+          <input [(ngModel)]="address.mobile" placeholder="Mobile Number" />
+        </div>
+
+        <input [(ngModel)]="address.house" placeholder="House / Flat / Building" />
+        <input [(ngModel)]="address.street" placeholder="Street / Area" />
+
+        <div class="row2">
+          <input [(ngModel)]="address.city" placeholder="City" />
+          <input [(ngModel)]="address.pincode" placeholder="Pincode" />
+        </div>
+      </section>
+
+      <!-- Summary -->
+      <aside class="card">
+        <h3>Order Summary</h3>
+
+        <div class="sumrow"><span>Subtotal</span><b>₹ {{ subtotal }}</b></div>
+        <div class="sumrow"><span>Delivery</span><b>₹ {{ delivery }}</b></div>
+        <div class="divider"></div>
+        <div class="sumrow total"><span>Total</span><b>₹ {{ total }}</b></div>
+
+        <button class="btn primary" (click)="placeOrder()" [disabled]="placing">
+          {{ placing ? 'Placing...' : 'Place Order' }}
+        </button>
+
+        <p class="note" *ngIf="delivery === 0 && subtotal > 0">Free delivery unlocked 🎉</p>
+      </aside>
+    </div>
+
+    <!-- Items Preview -->
+    <section class="items card" *ngIf="!loading && items.length > 0">
+      <h3>Items</h3>
+
+      <div class="item" *ngFor="let it of items">
+        <div class="name">{{ it.productName }}</div>
+        <div class="meta">Qty: {{ it.quantity }}</div>
+        <div class="price">₹ {{ it.price }} × {{ it.quantity }} = ₹ {{ it.price * it.quantity }}</div>
+      </div>
+    </section>
+  </main>
+</div>

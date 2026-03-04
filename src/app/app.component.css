@@ -1,0 +1,128 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@500;600;700&display=swap");
+
+:host {
+  --ink: #0f1f1c;
+  --ink-soft: #314c45;
+  --snow: #f7faf9;
+  --teal: #0e6f68;
+  --teal-deep: #0b3f3b;
+  --amber: #ffb347;
+  --shadow: 0 16px 35px rgba(12, 32, 28, 0.18);
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+  color: var(--ink);
+}
+
+.app-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(255, 179, 71, 0.18), transparent 55%),
+    radial-gradient(circle at 15% 25%, rgba(14, 111, 104, 0.2), transparent 50%),
+    linear-gradient(140deg, #eef5f2 0%, #f8fbfa 45%, #ffffff 100%);
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 28px;
+  background: linear-gradient(120deg, var(--teal-deep), var(--teal));
+  color: #ffffff;
+  border-radius: 0 0 24px 24px;
+  box-shadow: var(--shadow);
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.18);
+  font-family: "Fraunces", "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.brand-subtitle {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-link {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.nav-cta {
+  background: var(--amber);
+  color: #2a1d0f;
+  box-shadow: 0 10px 20px rgba(255, 179, 71, 0.35);
+}
+
+.nav-cta:hover {
+  background: #ffc46b;
+  color: #2a1d0f;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.page-content {
+  padding: 28px;
+}
+
+@media (max-width: 720px) {
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+    border-radius: 0 0 18px 18px;
+  }
+
+  .nav-right {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .page-content {
+    padding: 20px;
+  }
+}
