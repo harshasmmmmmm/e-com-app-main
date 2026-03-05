@@ -5,25 +5,30 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-root',
+  standalone: true,
   imports: [CommonModule, RouterOutlet, RouterModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 export class AppComponent implements OnInit, OnDestroy {
+
   title = 'e-com-app';
-  showNavbar = true;
+  showNavbar = false;
   currentPath = '/';
   private routeSub?: Subscription;
 
   constructor(private router: Router) {}
 
   ngOnInit(): void {
+
     this.updateNavbarVisibility();
+
     this.routeSub = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.updateNavbarVisibility();
       }
     });
+
   }
 
   ngOnDestroy(): void {
@@ -31,13 +36,14 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private updateNavbarVisibility(): void {
-    const role = (localStorage.getItem('role') || '').trim();
-    const isLoggedIn = !!role;
-    this.showNavbar = !isLoggedIn;
+
     this.currentPath = (this.router.url || '/').split('?')[0];
+
+    // show navbar only on login and signup
+    this.showNavbar =
+      this.currentPath === '/login' ||
+      this.currentPath === '/signup';
+
   }
 
-  get showLanding(): boolean {
-    return this.showNavbar && (this.currentPath === '/' || this.currentPath === '');
-  }
 }

@@ -23,7 +23,9 @@ export class CustomerComponent implements OnInit {
   loading = false;
   loaded = false;
   errorMsg = '';
-
+isLoggedIn = false;
+showMenu = false;
+// username = '';
   // UI filters
   q = '';
   activeOnly = true;
@@ -41,14 +43,19 @@ export class CustomerComponent implements OnInit {
     private router: Router
   ) {}
 
-  ngOnInit(): void {
-    if (localStorage.getItem('role') !== 'CUSTOMER') {
-      this.router.navigate(['/login']);
-      return;
-    }
-    this.syncHeaderCounts();
-    this.loadAll();
+ ngOnInit(): void {
+
+  const token = localStorage.getItem('token');
+
+  this.isLoggedIn = !!token;
+
+  if (this.isLoggedIn) {
+    this.username = localStorage.getItem('username') || 'User';
   }
+
+  this.syncHeaderCounts();
+  this.loadAll();
+}
 
   loadAll() {
     this.loading = true;
@@ -126,6 +133,9 @@ export class CustomerComponent implements OnInit {
   openCart(): void {
     this.router.navigate(['/cart']);
   }
+ goOrders() {
+  this.router.navigate(['/orders']);
+}
 
   openFavorites(): void {
     this.router.navigate(['/favorites']);
@@ -142,13 +152,48 @@ export class CustomerComponent implements OnInit {
   // }
 
   logout() {
-    localStorage.clear();
-    this.router.navigate(['/login']);
-  }
-  addToCart(p: ProductResponse): void {
-    this.cartApi.add(p.productId, 1).subscribe({
-      next: () => this.syncHeaderCounts(),
-      error: () => alert('Add to cart failed')
+
+  localStorage.removeItem('token');
+  localStorage.removeItem('role');
+
+  this.router.navigate(['/login']);
+
+}
+  addToCart(p: any) {
+
+  const token = localStorage.getItem('token');
+
+  // user not logged in
+  if (!token) {
+
+    alert("Please login to continue");
+
+    this.router.navigate(['/login'], {
+      queryParams: { returnUrl: this.router.url }
     });
+
+    return;
   }
+
+  // logged in → call backend
+  this.cartApi.add(p.productId, 1).subscribe({
+    next: () => {
+      alert("Added to cart");
+      this.syncHeaderCounts();
+    },
+    error: () => {
+      alert("Failed to add item");
+    }
+  });
+
+}
+toggleMenu() {
+  this.showMenu = !this.showMenu;
+}
+goLogin() {
+  this.router.navigate(['/login'], {
+    queryParams: { returnUrl: this.router.url }
+  });
+}
+
 }

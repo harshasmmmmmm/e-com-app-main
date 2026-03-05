@@ -12,28 +12,35 @@ import { OrdersComponent } from './orders/orders.component';
 import { CheckoutComponent } from './checkout/checkout.component';
 import { PaymentComponent } from './payment/payment.component';
 import { FavoritesComponent } from './favorites/favorites.component';
+import { authGuard } from './auth.guard';
 
 export const routes: Routes = [
-    {path:'login',component:LoginComponent},
-    {path:'signup',component:SignupComponent},
-    {path: 'registration', component:RegistrationComponent},
-    {path:'customer',component:CustomerComponent},
-    // {path:'vendor',component:VendorComponent},
-    {path:'admin',component:AdminComponent},
-     { path: 'cart', component: CartComponent },
-    {
-  path: 'vendor',
-  component: VendorComponent,
-  children: [
-    { path: 'products/add', component: ProductAddComponent },
-    { path: 'products/edit/:id', component: ProductEditComponent }
-  ]
-},
 
+  { path: '', redirectTo: 'customer', pathMatch: 'full' },
 
-{ path: 'orders', component: OrdersComponent },
-{ path: 'checkout', component: CheckoutComponent },
-{ path: 'payment/:orderId', component: PaymentComponent },
-{ path: 'favorites', component: FavoritesComponent },
+  { path: 'customer', component: CustomerComponent },
+
+  { path: 'login', component: LoginComponent },
+  { path: 'signup', component: SignupComponent },
+  { path: 'registration', component: RegistrationComponent },
+
+  { path: 'admin', component: AdminComponent, canActivate: [authGuard] },
+
+  { path: 'cart', component: CartComponent, canActivate: [authGuard] },
+
+  {
+    path: 'vendor',
+    component: VendorComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: 'products/add', component: ProductAddComponent },
+      { path: 'products/edit/:id', component: ProductEditComponent }
+    ]
+  },
+
+  { path: 'orders', component: OrdersComponent, canActivate: [authGuard] },
+  { path: 'checkout', component: CheckoutComponent, canActivate: [authGuard] },
+  { path: 'payment/:orderId', component: PaymentComponent, canActivate: [authGuard] },
+  { path: 'favorites', component: FavoritesComponent, canActivate: [authGuard] },
 
 ];

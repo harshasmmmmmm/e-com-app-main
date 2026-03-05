@@ -1,14 +1,15 @@
 import { Component } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-signup',
   standalone: true,
   imports: [FormsModule, CommonModule, RouterModule],
-  templateUrl: './signup.component.html'
+  templateUrl: './signup.component.html',
+  styleUrls: ['./signup.component.css']
 })
 export class SignupComponent {
 
@@ -23,12 +24,24 @@ export class SignupComponent {
   constructor(private http: HttpClient,
               private router: Router) {}
 
-  register() {
+  register(formRef: NgForm) {
 
     this.errorMsg = '';
 
+    if (formRef.invalid) {
+      formRef.form.markAllAsTouched();
+      this.errorMsg = 'Please fix the highlighted fields.';
+      return;
+    }
+
+    const username = this.form.username?.trim();
+    if (!username || username.length < 3) {
+      this.errorMsg = 'Username must be at least 3 characters.';
+      return;
+    }
+
     const body = {
-      username: this.form.username?.trim(),
+      username,
       password: this.form.password,
       role: this.form.role
     };

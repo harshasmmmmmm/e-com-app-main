@@ -1,7 +1,10 @@
 <div class="app-shell">
+
   <nav class="navbar" *ngIf="showNavbar">
+
     <div class="nav-brand">
       <span class="brand-mark">E</span>
+
       <div class="brand-text">
         <div class="brand-title">E-Commerce Portal</div>
         <div class="brand-subtitle">Vendor | Customer | Admin</div>
@@ -9,42 +12,17 @@
     </div>
 
     <div class="nav-right">
+
       <a class="nav-link" routerLink="/login">Login</a>
+
       <a class="nav-link nav-cta" routerLink="/signup">Signup</a>
+
     </div>
+
   </nav>
 
   <main class="page-content">
-    <section class="landing" *ngIf="showLanding">
-      <div class="hero-copy">
-        <p class="eyebrow">Fashion | Electronics | Daily Deals</p>
-        <h1>Shop Faster. Sell Smarter. Manage Better.</h1>
-        <p class="hero-text">
-          One e-commerce portal for customers, vendors, and admins with secure checkout and order tracking.
-        </p>
-
-        <div class="hero-actions">
-          <a class="hero-btn primary" routerLink="/login">Go to Login</a>
-          <a class="hero-btn secondary" routerLink="/signup">Create Account</a>
-        </div>
-      </div>
-
-      <div class="hero-cards">
-        <article class="info-card">
-          <h3>Customer</h3>
-          <p>Browse products, save favorites, add to cart, and place orders quickly.</p>
-        </article>
-        <article class="info-card">
-          <h3>Vendor</h3>
-          <p>Add products, manage inventory, and grow your sales with easy controls.</p>
-        </article>
-        <article class="info-card">
-          <h3>Admin</h3>
-          <p>Monitor platform activity, users, and operations from a central dashboard.</p>
-        </article>
-      </div>
-    </section>
-
-    <router-outlet *ngIf="!showLanding"></router-outlet>
+    <router-outlet></router-outlet>
   </main>
+
 </div>

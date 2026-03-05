@@ -1,62 +1,157 @@
 <div class="auth-container">
-  <div class="auth-card">
+  <div class="auth-shell">
+    <section class="auth-visual">
+      <div class="visual-badge">Profile Setup</div>
+      <h1>Complete your {{ role === 'VENDOR' ? 'vendor' : 'customer' }} profile.</h1>
+      <p>
+        Add your contact details to activate your account and continue to your dashboard.
+      </p>
+      <div class="visual-points">
+        <div class="point-card">
+          <span>Secure details</span>
+          <small>Your profile data stays linked to your account.</small>
+        </div>
+        <div class="point-card">
+          <span>Role specific flow</span>
+          <small>Only fields required for your role are shown.</small>
+        </div>
+      </div>
+    </section>
 
-    <h2>Complete Registration</h2>
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>Complete Registration</h2>
+        <p *ngIf="role">Role: <strong>{{ role }}</strong></p>
+      </div>
 
-    <!-- CUSTOMER -->
-    <div *ngIf="role === 'CUSTOMER'">
+      <form #regForm="ngForm" (ngSubmit)="submit(regForm)" novalidate>
+        <ng-container *ngIf="role === 'CUSTOMER'">
+          <label class="field">
+            <span>Name</span>
+            <input
+              type="text"
+              placeholder="Enter full name"
+              [(ngModel)]="form.customerName"
+              name="customerName"
+              #customerNameModel="ngModel"
+              required
+              minlength="3"
+              maxlength="50"
+              pattern="^[a-zA-Z ]+$"
+              [class.invalid]="customerNameModel.invalid && (customerNameModel.touched || regForm.submitted)"
+            />
+            <small class="field-error" *ngIf="customerNameModel.invalid && (customerNameModel.touched || regForm.submitted)">
+              <ng-container *ngIf="customerNameModel.errors?.['required']">Name is required.</ng-container>
+              <ng-container *ngIf="customerNameModel.errors?.['minlength']">Name must be at least 3 characters.</ng-container>
+              <ng-container *ngIf="customerNameModel.errors?.['maxlength']">Name must be at most 50 characters.</ng-container>
+              <ng-container *ngIf="customerNameModel.errors?.['pattern']">Use letters and spaces only.</ng-container>
+            </small>
+          </label>
+        </ng-container>
 
-      <input type="text" placeholder="Name"
-             [(ngModel)]="form.customerName"
-             name="customerName">
+        <ng-container *ngIf="role === 'VENDOR'">
+          <label class="field">
+            <span>Vendor Name</span>
+            <input
+              type="text"
+              placeholder="Enter business name"
+              [(ngModel)]="form.vendorName"
+              name="vendorName"
+              #vendorNameModel="ngModel"
+              required
+              minlength="3"
+              maxlength="60"
+              [class.invalid]="vendorNameModel.invalid && (vendorNameModel.touched || regForm.submitted)"
+            />
+            <small class="field-error" *ngIf="vendorNameModel.invalid && (vendorNameModel.touched || regForm.submitted)">
+              <ng-container *ngIf="vendorNameModel.errors?.['required']">Vendor name is required.</ng-container>
+              <ng-container *ngIf="vendorNameModel.errors?.['minlength']">Vendor name must be at least 3 characters.</ng-container>
+              <ng-container *ngIf="vendorNameModel.errors?.['maxlength']">Vendor name must be at most 60 characters.</ng-container>
+            </small>
+          </label>
 
-      <input type="text" placeholder="Mobile"
-             [(ngModel)]="form.mobileNumber"
-             name="mobileNumber">
+          <label class="field">
+            <span>Category</span>
+            <input
+              type="text"
+              placeholder="e.g. Grocery, Electronics"
+              [(ngModel)]="form.category"
+              name="category"
+              #categoryModel="ngModel"
+              required
+              minlength="2"
+              maxlength="40"
+              [class.invalid]="categoryModel.invalid && (categoryModel.touched || regForm.submitted)"
+            />
+            <small class="field-error" *ngIf="categoryModel.invalid && (categoryModel.touched || regForm.submitted)">
+              <ng-container *ngIf="categoryModel.errors?.['required']">Category is required.</ng-container>
+              <ng-container *ngIf="categoryModel.errors?.['minlength']">Category must be at least 2 characters.</ng-container>
+              <ng-container *ngIf="categoryModel.errors?.['maxlength']">Category must be at most 40 characters.</ng-container>
+            </small>
+          </label>
+        </ng-container>
 
-      <input type="email" placeholder="Email"
-             [(ngModel)]="form.email"
-             name="email">
+        <label class="field">
+          <span>Email</span>
+          <input
+            type="email"
+            placeholder="name@example.com"
+            [(ngModel)]="form.email"
+            name="email"
+            #emailModel="ngModel"
+            required
+            email
+            [class.invalid]="emailModel.invalid && (emailModel.touched || regForm.submitted)"
+          />
+          <small class="field-error" *ngIf="emailModel.invalid && (emailModel.touched || regForm.submitted)">
+            <ng-container *ngIf="emailModel.errors?.['required']">Email is required.</ng-container>
+            <ng-container *ngIf="emailModel.errors?.['email']">Enter a valid email address.</ng-container>
+          </small>
+        </label>
 
-      <input type="text" placeholder="Address"
-             [(ngModel)]="form.address"
-             name="address">
+        <label class="field">
+          <span>Mobile Number</span>
+          <input
+            type="text"
+            placeholder="10-digit mobile number"
+            [(ngModel)]="form.mobileNumber"
+            name="mobileNumber"
+            #mobileModel="ngModel"
+            required
+            pattern="^[6-9][0-9]{9}$"
+            [class.invalid]="mobileModel.invalid && (mobileModel.touched || regForm.submitted)"
+          />
+          <small class="field-error" *ngIf="mobileModel.invalid && (mobileModel.touched || regForm.submitted)">
+            <ng-container *ngIf="mobileModel.errors?.['required']">Mobile number is required.</ng-container>
+            <ng-container *ngIf="mobileModel.errors?.['pattern']">Enter a valid 10-digit mobile number.</ng-container>
+          </small>
+        </label>
 
+        <label class="field">
+          <span>Address</span>
+          <textarea
+            placeholder="Enter your address"
+            [(ngModel)]="form.address"
+            name="address"
+            #addressModel="ngModel"
+            required
+            minlength="8"
+            maxlength="140"
+            [class.invalid]="addressModel.invalid && (addressModel.touched || regForm.submitted)"
+          ></textarea>
+          <small class="field-error" *ngIf="addressModel.invalid && (addressModel.touched || regForm.submitted)">
+            <ng-container *ngIf="addressModel.errors?.['required']">Address is required.</ng-container>
+            <ng-container *ngIf="addressModel.errors?.['minlength']">Address must be at least 8 characters.</ng-container>
+            <ng-container *ngIf="addressModel.errors?.['maxlength']">Address must be at most 140 characters.</ng-container>
+          </small>
+        </label>
+
+        <p class="error-msg" *ngIf="errorMsg">{{ errorMsg }}</p>
+
+        <button type="submit" [disabled]="regForm.invalid || isSubmitting || !role">
+          {{ isSubmitting ? 'Submitting...' : 'Submit' }}
+        </button>
+      </form>
     </div>
-
-    <!-- VENDOR -->
-    <div *ngIf="role === 'VENDOR'">
-
-       <input type="text"
-         placeholder="Vendor Name"
-         [(ngModel)]="form.vendorName"
-         name="vendorName"
-         required>
-
-  <input type="text"
-         placeholder="Category"
-         [(ngModel)]="form.category"
-         name="category"
-         required>
-
-  <input type="email"
-         placeholder="Email"
-         [(ngModel)]="form.email"
-         name="email">
-
-  <input type="text"
-         placeholder="Address"
-         [(ngModel)]="form.address"
-         name="address">
-
-  <input type="text"
-         placeholder="Mobile Number"
-         [(ngModel)]="form.mobileNumber"
-         name="mobileNumber">
-       
-    </div>
-
-    <button (click)="submit()">Submit</button>
-
   </div>
 </div>

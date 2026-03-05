@@ -1,27 +1,99 @@
 <div class="auth-container">
-  <div class="auth-card">
-    <h2>Signup</h2>
+  <div class="auth-shell">
+    <section class="auth-visual">
+      <div class="visual-badge">Account Setup</div>
+      <h1>Join and start selling or shopping.</h1>
+      <p>Create your account in seconds and continue to your role-specific registration flow.</p>
+      <div class="visual-points">
+        <div class="point-card">
+          <span>Fast onboarding</span>
+          <small>Get started with minimal details</small>
+        </div>
+        <div class="point-card">
+          <span>Role based access</span>
+          <small>Vendor or customer journeys</small>
+        </div>
+      </div>
+    </section>
 
-    <form (ngSubmit)="register()">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>Create account</h2>
+        <p>Fill in your details to continue.</p>
+      </div>
 
-      <input type="text" placeholder="Username"
-             [(ngModel)]="form.username" name="username" required />
+      <form #signupForm="ngForm" (ngSubmit)="register(signupForm)" novalidate>
+        <label class="field">
+          <span>Username</span>
+          <input
+            type="text"
+            placeholder="e.g. priya.k"
+            [(ngModel)]="form.username"
+            name="username"
+            #usernameModel="ngModel"
+            required
+            minlength="3"
+            maxlength="30"
+            pattern="^[a-zA-Z0-9._-]+$"
+            [class.invalid]="usernameModel.invalid && (usernameModel.touched || signupForm.submitted)"
+          />
+          <small class="field-error" *ngIf="usernameModel.invalid && (usernameModel.touched || signupForm.submitted)">
+            <ng-container *ngIf="usernameModel.errors?.['required']">Username is required.</ng-container>
+            <ng-container *ngIf="usernameModel.errors?.['minlength']">Username must be at least 3 characters.</ng-container>
+            <ng-container *ngIf="usernameModel.errors?.['maxlength']">Username must be at most 30 characters.</ng-container>
+            <ng-container *ngIf="usernameModel.errors?.['pattern']">Use letters, numbers, dot, underscore, or hyphen only.</ng-container>
+          </small>
+        </label>
 
-      <input type="password" placeholder="Password"
-             [(ngModel)]="form.password" name="password" required />
+        <label class="field">
+          <span>Password</span>
+          <input
+            type="password"
+            placeholder="Create a strong password"
+            [(ngModel)]="form.password"
+            name="password"
+            #passwordModel="ngModel"
+            required
+            minlength="6"
+            maxlength="50"
+            pattern="^(?=.*[A-Za-z])(?=.*[0-9]).{6,}$"
+            [class.invalid]="passwordModel.invalid && (passwordModel.touched || signupForm.submitted)"
+          />
+          <small class="field-error" *ngIf="passwordModel.invalid && (passwordModel.touched || signupForm.submitted)">
+            <ng-container *ngIf="passwordModel.errors?.['required']">Password is required.</ng-container>
+            <ng-container *ngIf="passwordModel.errors?.['minlength']">Password must be at least 6 characters.</ng-container>
+            <ng-container *ngIf="passwordModel.errors?.['maxlength']">Password must be at most 50 characters.</ng-container>
+            <ng-container *ngIf="passwordModel.errors?.['pattern']">Include at least one letter and one number.</ng-container>
+          </small>
+        </label>
 
-      <select [(ngModel)]="form.role" name="role" required>
-        <option value="">Select Role</option>
-        <option value="CUSTOMER">Customer</option>
-        <option value="VENDOR">Vendor</option>
-      </select>
+        <label class="field">
+          <span>Role</span>
+          <select
+            [(ngModel)]="form.role"
+            name="role"
+            #roleModel="ngModel"
+            required
+            [class.invalid]="roleModel.invalid && (roleModel.touched || signupForm.submitted)"
+          >
+            <option value="">Select role</option>
+            <option value="CUSTOMER">Customer</option>
+            <option value="VENDOR">Vendor</option>
+          </select>
+          <small class="field-error" *ngIf="roleModel.invalid && (roleModel.touched || signupForm.submitted)">
+            Please select a role.
+          </small>
+        </label>
 
-      <button type="submit">Register</button>
-    </form>
+        <p class="error-msg" *ngIf="errorMsg">{{ errorMsg }}</p>
 
-    <p>
-      Already have an account?
-      <a routerLink="/login">Login</a>
-    </p>
+        <button type="submit" [disabled]="signupForm.invalid">Register</button>
+      </form>
+
+      <p class="auth-footer">
+        Already have an account?
+        <a routerLink="/login">Login</a>
+      </p>
+    </div>
   </div>
 </div>

@@ -36,13 +36,19 @@ export class CartComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    if (localStorage.getItem('role') !== 'CUSTOMER') {
-      this.router.navigate(['/login']);
-      return;
-    }
-    this.load();
+
+  const role = localStorage.getItem('role');
+
+  if (!role) {
+    this.router.navigate(['/login'], {
+      queryParams: { returnUrl: '/cart' }
+    });
+    return;
   }
 
+  this.load();
+
+}
   load() {
     this.loading = true;
     this.loaded = false;
@@ -193,4 +199,17 @@ export class CartComponent implements OnInit {
   checkout() {
     this.router.navigate(['/checkout']);
   }
+  addToCart(product: any) {
+
+  const token = localStorage.getItem('token');
+
+  if (!token) {
+    this.router.navigate(['/login'], {
+      queryParams: { returnUrl: '/cart' }
+    });
+    return;
+  }
+
+  this.cartApi.add(product.productId, 1).subscribe();
+}
 } 

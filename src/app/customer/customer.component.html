@@ -35,9 +35,35 @@
         <span class="count" *ngIf="cartCount > 0">{{ cartCount }}</span>
       </button>
 
-      <div class="chip">Hi, {{ username }}</div>
-      <button class="btn" type="button" (click)="logout()">Logout</button>
+     <div class="account">
+
+  <!-- NOT LOGGED IN -->
+  <button *ngIf="!isLoggedIn" class="btn" (click)="goLogin()">
+    Sign In
+  </button>
+
+  <!-- LOGGED IN -->
+  <div *ngIf="isLoggedIn" class="account-menu">
+
+    <button class="chip" (click)="toggleMenu()">
+      Hi, {{ username }} ▼
+    </button>
+
+    <div class="dropdown" *ngIf="showMenu">
+
+      <button (click)="goOrders()">My Orders</button>
+
+      <button (click)="openFavorites()">Favorites</button>
+
+      <button (click)="logout()">Logout</button>
+
     </div>
+
+  </div>
+
+</div>
+</div>
+
   </header>
 
   <section class="filters">

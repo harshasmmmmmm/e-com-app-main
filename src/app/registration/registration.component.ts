@@ -1,78 +1,100 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-registration',
   standalone: true,
   imports: [FormsModule, CommonModule],
-  templateUrl: './registration.component.html'
+  templateUrl: './registration.component.html',
+  styleUrls: ['./registration.component.css']
 })
 export class RegistrationComponent {
-
   form: any = {};
   userId!: number;
   role!: string;
+  errorMsg = '';
+  isSubmitting = false;
 
-  constructor(private router: Router,
-              private http: HttpClient) {
-
+  constructor(private router: Router, private http: HttpClient) {
     const nav = this.router.getCurrentNavigation();
     if (nav?.extras.state) {
       this.userId = nav.extras.state['userId'];
       this.role = nav.extras.state['role'];
       this.form.role = this.role;
+    } else {
+      const savedRole = localStorage.getItem('role');
+      const savedUserId = localStorage.getItem('userId');
+      if (savedRole) this.role = savedRole;
+      if (savedUserId) this.userId = Number(savedUserId);
     }
   }
 
-  submit() {
+  submit(formRef: NgForm) {
+    this.errorMsg = '';
 
-    // ================= CUSTOMER =================
+    if (formRef.invalid) {
+      formRef.form.markAllAsTouched();
+      this.errorMsg = 'Please fix the highlighted fields.';
+      return;
+    }
+
+    this.isSubmitting = true;
+
     if (this.role === 'CUSTOMER') {
+      if (!this.userId) {
+        this.errorMsg = 'Missing user ID. Please sign up again.';
+        this.isSubmitting = false;
+        return;
+      }
 
       const body = {
         userId: this.userId,
-        customerName: this.form.customerName,
-        mobileNumber: this.form.mobileNumber,
-        email: this.form.email,
-        address: this.form.address
+        customerName: this.form.customerName?.trim(),
+        mobileNumber: this.form.mobileNumber?.trim(),
+        email: this.form.email?.trim(),
+        address: this.form.address?.trim()
       };
 
-      // ✅ CALL GATEWAY ROUTE (NO PORT)
       this.http.post('/customers', body).subscribe({
         next: () => {
-          alert("Customer registration successful");
           this.router.navigate(['/login']);
         },
-        error: err => console.error(err)
+        error: (err) => {
+          this.errorMsg = err?.error?.message || 'Customer registration failed.';
+          this.isSubmitting = false;
+        }
       });
+      return;
     }
 
-    // ================= VENDOR =================
-if (this.role === 'VENDOR') {
+    if (this.role === 'VENDOR') {
+      const body = {
+        vendorName: this.form.vendorName?.trim(),
+        category: this.form.category?.trim(),
+        email: this.form.email?.trim(),
+        address: this.form.address?.trim(),
+        mobileNumber: this.form.mobileNumber?.trim()
+      };
 
-  const body = {
-    vendorName: this.form.vendorName,
-    category: this.form.category,
-    email: this.form.email,
-    address: this.form.address,
-    mobileNumber: this.form.mobileNumber
-  };
+      this.http.post<any>('/vendors', body).subscribe({
+        next: (vendor) => {
+          localStorage.setItem('vendorId', String(vendor.id));
+          localStorage.setItem('vendorName', vendor.vendorName);
+          localStorage.setItem('vendorCategory', vendor.category);
+          this.router.navigate(['/login']);
+        },
+        error: (err) => {
+          this.errorMsg = err?.error?.message || 'Vendor registration failed.';
+          this.isSubmitting = false;
+        }
+      });
+      return;
+    }
 
-  this.http.post<any>('/vendors', body).subscribe({
-    next: (vendor) => {
-      // ✅ IMPORTANT for products later
-      localStorage.setItem('vendorId', String(vendor.id));
-      localStorage.setItem('vendorName', vendor.vendorName);
-      localStorage.setItem('vendorCategory', vendor.category);
-
-      alert("Vendor registration successful");
-      this.router.navigate(['/login']);
-    },
-    error: err => console.error(err)
-  });
-}
+    this.errorMsg = 'Invalid role selected. Please start registration again.';
+    this.isSubmitting = false;
   }
 }
