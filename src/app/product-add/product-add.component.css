@@ -16,10 +16,7 @@
 .add-shell {
   min-height: 100vh;
   padding: clamp(1rem, 2vw, 2rem);
-  background:
-    radial-gradient(circle at 12% 16%, #dfe9ff 0%, transparent 46%),
-    radial-gradient(circle at 88% 8%, #e7eeff 0%, transparent 42%),
-    linear-gradient(160deg, var(--bg-1), var(--bg-2));
+  background: var(--app-page-bg);
 }
 
 .add-card {

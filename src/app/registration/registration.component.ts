@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-registration',
@@ -12,6 +13,7 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./registration.component.css']
 })
 export class RegistrationComponent {
+  private api = environment.apiUrl;
   form: any = {};
   userId!: number;
   role!: string;
@@ -58,7 +60,7 @@ export class RegistrationComponent {
         address: this.form.address?.trim()
       };
 
-      this.http.post('/customers', body).subscribe({
+      this.http.post(`${this.api}/customers`, body).subscribe({
         next: () => {
           this.router.navigate(['/login']);
         },
@@ -79,7 +81,7 @@ export class RegistrationComponent {
         mobileNumber: this.form.mobileNumber?.trim()
       };
 
-      this.http.post<any>('/vendors', body).subscribe({
+      this.http.post<any>(`${this.api}/vendors`, body).subscribe({
         next: (vendor) => {
           localStorage.setItem('vendorId', String(vendor.id));
           localStorage.setItem('vendorName', vendor.vendorName);

@@ -18,10 +18,7 @@
 .vendor-shell {
   min-height: 100vh;
   padding: clamp(1rem, 2vw, 2rem);
-  background:
-    radial-gradient(circle at 10% 15%, #d9e8ff 0%, transparent 45%),
-    radial-gradient(circle at 90% 10%, #e5ecff 0%, transparent 40%),
-    linear-gradient(165deg, var(--bg-1), var(--bg-2));
+  background: var(--app-page-bg);
   color: var(--ink-1);
 }
 

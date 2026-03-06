@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { ProductResponse } from './product.service';
+import { environment } from './environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class FavoritesService {
   private keyPrefix = 'favorites_';
+  private api = environment.apiUrl;
 
   private storageKey(): string {
     const username = (localStorage.getItem('username') || 'guest').trim().toLowerCase();

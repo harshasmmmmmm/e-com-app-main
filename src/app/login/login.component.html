@@ -32,13 +32,19 @@
           <input type="password" placeholder="Enter your password" [(ngModel)]="form.password" name="password" required />
         </label>
 
-        <button type="submit">Login</button>
+        <p class="error-msg" *ngIf="errorMsg">{{ errorMsg }}</p>
+
+        <button type="submit" [disabled]="loading">
+          {{ loading ? 'Logging in...' : 'Login' }}
+        </button>
       </form>
 
       <p class="auth-footer">
-        Don’t have an account?
+        Don't have an account?
         <a routerLink="/signup">Signup</a>
       </p>
     </div>
   </div>
 </div>
+
+

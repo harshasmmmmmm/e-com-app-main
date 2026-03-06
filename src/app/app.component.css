@@ -14,10 +14,7 @@
 
 .app-shell {
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top right, rgba(255, 179, 71, 0.18), transparent 55%),
-    radial-gradient(circle at 15% 25%, rgba(14, 111, 104, 0.2), transparent 50%),
-    linear-gradient(140deg, #eef5f2 0%, #f8fbfa 45%, #ffffff 100%);
+  background: var(--app-page-bg);
 }
 
 .navbar {
@@ -106,6 +103,10 @@
 }
 
 .page-content {
+  padding: 0;
+}
+
+.page-content.with-navbar {
   padding: 28px;
 }
 
@@ -213,7 +214,7 @@
     flex-wrap: wrap;
   }
 
-  .page-content {
+  .page-content.with-navbar {
     padding: 20px;
   }
 

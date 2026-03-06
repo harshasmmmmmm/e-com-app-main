@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { environment } from './environments/environment';
+// import { environment } from '../environments/environment';
 
 export interface SignupRequest {
   username: string;
@@ -19,33 +21,51 @@ export interface InternalUserResponse {
   role: string;
 }
 
-@Injectable({ providedIn: 'root' })
+@Injectable({
+  providedIn: 'root'
+})
 export class AuthService {
+
+  private api = environment.apiUrl;
+
   constructor(private http: HttpClient) {}
 
+  // ✅ Register user
   signup(body: SignupRequest): Observable<any> {
-    return this.http.post(`/auth/register`, body);
+    return this.http.post(`${this.api}/auth/register`, body);
   }
 
-  // ✅ backend returns plain string token, not JSON
+  // ✅ Login user
   login(body: LoginRequest): Observable<string> {
-    return this.http.post(`/auth/login`, body, { responseType: 'text' }).pipe(
-      tap((token) => localStorage.setItem('token', token))
-    );
+    return this.http.post(`${this.api}/auth/login`, body, { responseType: 'text' })
+      .pipe(
+        tap((token) => {
+          localStorage.setItem('token', token);
+        })
+      );
   }
 
-  // ✅ fetch userId/role from your internal endpoint
+  // ✅ Get user info (userId + role)
   getInternalUser(username: string): Observable<InternalUserResponse> {
-    return this.http.get<InternalUserResponse>(`/auth/internal/user`, {
+    return this.http.get<InternalUserResponse>(`${this.api}/auth/internal/user`, {
       params: { username }
     });
   }
 
-  logout() {
+  // ✅ Logout
+  logout(): void {
     localStorage.removeItem('token');
+    localStorage.removeItem('role');
   }
 
+  // ✅ Get token
   getToken(): string | null {
     return localStorage.getItem('token');
   }
+
+  // ✅ Check if logged in
+  isLoggedIn(): boolean {
+    return !!localStorage.getItem('token');
+  }
+
 }

@@ -7,7 +7,7 @@
         <div class="subtitle">{{ items.length }} items</div>
       </div>
     </div>
-    <button class="ghost" (click)="backToCart()">← Back to Cart</button>
+    <button class="ghost" (click)="backToCart()">&larr; Back to Cart</button>
   </header>
 
   <main class="content">
@@ -15,50 +15,150 @@
     <div class="state error" *ngIf="errorMsg">{{ errorMsg }}</div>
     <div class="state ok" *ngIf="successMsg">{{ successMsg }}</div>
 
-    <div class="grid" *ngIf="!loading">
-      <!-- Address -->
+    <form #checkoutForm="ngForm" class="grid" *ngIf="!loading" (ngSubmit)="placeOrder(checkoutForm)" novalidate>
       <section class="card">
         <h3>Delivery Address</h3>
 
-        <div class="row2">
-          <input [(ngModel)]="address.fullName" placeholder="Full Name" />
-          <input [(ngModel)]="address.mobile" placeholder="Mobile Number" />
-        </div>
+        <div class="address-grid">
+          <label class="field">
+            <span>Full Name</span>
+            <input
+              [(ngModel)]="address.fullName"
+              name="fullName"
+              #fullNameModel="ngModel"
+              placeholder="Full Name"
+              required
+              minlength="3"
+              maxlength="50"
+              pattern="^[a-zA-Z ]+$"
+              [class.invalid]="fullNameModel.invalid && (fullNameModel.touched || checkoutForm.submitted)"
+            />
+            <small class="field-error" *ngIf="fullNameModel.invalid && (fullNameModel.touched || checkoutForm.submitted)">
+              <ng-container *ngIf="fullNameModel.errors?.['required']">Full name is required.</ng-container>
+              <ng-container *ngIf="fullNameModel.errors?.['minlength']">Minimum 3 characters required.</ng-container>
+              <ng-container *ngIf="fullNameModel.errors?.['maxlength']">Maximum 50 characters allowed.</ng-container>
+              <ng-container *ngIf="fullNameModel.errors?.['pattern']">Use letters and spaces only.</ng-container>
+            </small>
+          </label>
 
-        <input [(ngModel)]="address.house" placeholder="House / Flat / Building" />
-        <input [(ngModel)]="address.street" placeholder="Street / Area" />
+          <label class="field">
+            <span>Mobile Number</span>
+            <input
+              [(ngModel)]="address.mobile"
+              name="mobile"
+              #mobileModel="ngModel"
+              placeholder="Mobile Number"
+              required
+              pattern="^[6-9][0-9]{9}$"
+              [class.invalid]="mobileModel.invalid && (mobileModel.touched || checkoutForm.submitted)"
+            />
+            <small class="field-error" *ngIf="mobileModel.invalid && (mobileModel.touched || checkoutForm.submitted)">
+              <ng-container *ngIf="mobileModel.errors?.['required']">Mobile number is required.</ng-container>
+              <ng-container *ngIf="mobileModel.errors?.['pattern']">Enter a valid 10-digit mobile number.</ng-container>
+            </small>
+          </label>
 
-        <div class="row2">
-          <input [(ngModel)]="address.city" placeholder="City" />
-          <input [(ngModel)]="address.pincode" placeholder="Pincode" />
+          <label class="field full">
+            <span>House / Flat / Building</span>
+            <input
+              [(ngModel)]="address.house"
+              name="house"
+              #houseModel="ngModel"
+              placeholder="House / Flat / Building"
+              required
+              minlength="2"
+              maxlength="60"
+              [class.invalid]="houseModel.invalid && (houseModel.touched || checkoutForm.submitted)"
+            />
+            <small class="field-error" *ngIf="houseModel.invalid && (houseModel.touched || checkoutForm.submitted)">
+              <ng-container *ngIf="houseModel.errors?.['required']">House/Flat is required.</ng-container>
+              <ng-container *ngIf="houseModel.errors?.['minlength']">Minimum 2 characters required.</ng-container>
+              <ng-container *ngIf="houseModel.errors?.['maxlength']">Maximum 60 characters allowed.</ng-container>
+            </small>
+          </label>
+
+          <label class="field full">
+            <span>Street / Area</span>
+            <input
+              [(ngModel)]="address.street"
+              name="street"
+              #streetModel="ngModel"
+              placeholder="Street / Area"
+              required
+              minlength="3"
+              maxlength="80"
+              [class.invalid]="streetModel.invalid && (streetModel.touched || checkoutForm.submitted)"
+            />
+            <small class="field-error" *ngIf="streetModel.invalid && (streetModel.touched || checkoutForm.submitted)">
+              <ng-container *ngIf="streetModel.errors?.['required']">Street/Area is required.</ng-container>
+              <ng-container *ngIf="streetModel.errors?.['minlength']">Minimum 3 characters required.</ng-container>
+              <ng-container *ngIf="streetModel.errors?.['maxlength']">Maximum 80 characters allowed.</ng-container>
+            </small>
+          </label>
+
+          <label class="field">
+            <span>City</span>
+            <input
+              [(ngModel)]="address.city"
+              name="city"
+              #cityModel="ngModel"
+              placeholder="City"
+              required
+              minlength="2"
+              maxlength="40"
+              pattern="^[a-zA-Z ]+$"
+              [class.invalid]="cityModel.invalid && (cityModel.touched || checkoutForm.submitted)"
+            />
+            <small class="field-error" *ngIf="cityModel.invalid && (cityModel.touched || checkoutForm.submitted)">
+              <ng-container *ngIf="cityModel.errors?.['required']">City is required.</ng-container>
+              <ng-container *ngIf="cityModel.errors?.['minlength']">Minimum 2 characters required.</ng-container>
+              <ng-container *ngIf="cityModel.errors?.['maxlength']">Maximum 40 characters allowed.</ng-container>
+              <ng-container *ngIf="cityModel.errors?.['pattern']">Use letters and spaces only.</ng-container>
+            </small>
+          </label>
+
+          <label class="field">
+            <span>Pincode</span>
+            <input
+              [(ngModel)]="address.pincode"
+              name="pincode"
+              #pincodeModel="ngModel"
+              placeholder="Pincode"
+              required
+              pattern="^[1-9][0-9]{5}$"
+              [class.invalid]="pincodeModel.invalid && (pincodeModel.touched || checkoutForm.submitted)"
+            />
+            <small class="field-error" *ngIf="pincodeModel.invalid && (pincodeModel.touched || checkoutForm.submitted)">
+              <ng-container *ngIf="pincodeModel.errors?.['required']">Pincode is required.</ng-container>
+              <ng-container *ngIf="pincodeModel.errors?.['pattern']">Enter a valid 6-digit pincode.</ng-container>
+            </small>
+          </label>
         </div>
       </section>
 
-      <!-- Summary -->
       <aside class="card">
         <h3>Order Summary</h3>
 
-        <div class="sumrow"><span>Subtotal</span><b>₹ {{ subtotal }}</b></div>
-        <div class="sumrow"><span>Delivery</span><b>₹ {{ delivery }}</b></div>
+        <div class="sumrow"><span>Subtotal</span><b>Rs {{ subtotal }}</b></div>
+        <div class="sumrow"><span>Delivery</span><b>Rs {{ delivery }}</b></div>
         <div class="divider"></div>
-        <div class="sumrow total"><span>Total</span><b>₹ {{ total }}</b></div>
+        <div class="sumrow total"><span>Total</span><b>Rs {{ total }}</b></div>
 
-        <button class="btn primary" (click)="placeOrder()" [disabled]="placing">
+        <button class="btn primary" type="submit" [disabled]="placing || checkoutForm.invalid || items.length === 0">
           {{ placing ? 'Placing...' : 'Place Order' }}
         </button>
 
-        <p class="note" *ngIf="delivery === 0 && subtotal > 0">Free delivery unlocked 🎉</p>
+        <p class="note" *ngIf="delivery === 0 && subtotal > 0">Free delivery unlocked</p>
       </aside>
-    </div>
+    </form>
 
-    <!-- Items Preview -->
     <section class="items card" *ngIf="!loading && items.length > 0">
       <h3>Items</h3>
 
       <div class="item" *ngFor="let it of items">
         <div class="name">{{ it.productName }}</div>
         <div class="meta">Qty: {{ it.quantity }}</div>
-        <div class="price">₹ {{ it.price }} × {{ it.quantity }} = ₹ {{ it.price * it.quantity }}</div>
+        <div class="price">Rs {{ it.price }} x {{ it.quantity }} = Rs {{ it.price * it.quantity }}</div>
       </div>
     </section>
   </main>

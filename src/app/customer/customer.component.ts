@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -13,7 +13,7 @@ import { FavoritesService } from '../favorites.service';
   templateUrl: './customer.component.html',
   styleUrls: ['./customer.component.css']
 })
-export class CustomerComponent implements OnInit {
+export class CustomerComponent implements OnInit, OnDestroy {
 
   username = localStorage.getItem('username') || '';
 
@@ -35,6 +35,26 @@ showMenu = false;
   selectedCategory = 'All';
   cartCount = 0;
   favoritesCount = 0;
+  theme: 'light' | 'dark' = 'light';
+  currentSlide = 0;
+  readonly carouselSlides = [
+    {
+      title: 'Big Brand Festival',
+      subtitle: 'Save up to 60% on electronics, fashion and home essentials.',
+      imageUrl: 'https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=1600&q=80'
+    },
+    {
+      title: 'Fresh Grocery Deals',
+      subtitle: 'Daily essentials, fruits and pantry picks delivered fast.',
+      imageUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=80'
+    },
+    {
+      title: 'Upgrade Your Workspace',
+      subtitle: 'Shop laptops, accessories and office must-haves in one place.',
+      imageUrl: 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1600&q=80'
+    }
+  ];
+  private slideTimer?: ReturnType<typeof setInterval>;
 
   constructor(
     public productService: ProductService,
@@ -44,6 +64,8 @@ showMenu = false;
   ) {}
 
  ngOnInit(): void {
+  const savedTheme = localStorage.getItem('customerTheme');
+  this.theme = savedTheme === 'dark' ? 'dark' : 'light';
 
   const token = localStorage.getItem('token');
 
@@ -55,6 +77,13 @@ showMenu = false;
 
   this.syncHeaderCounts();
   this.loadAll();
+  this.startCarousel();
+}
+
+ngOnDestroy(): void {
+  if (this.slideTimer) {
+    clearInterval(this.slideTimer);
+  }
 }
 
   loadAll() {
@@ -190,10 +219,33 @@ showMenu = false;
 toggleMenu() {
   this.showMenu = !this.showMenu;
 }
+
+toggleTheme() {
+  this.theme = this.theme === 'light' ? 'dark' : 'light';
+  localStorage.setItem('customerTheme', this.theme);
+}
+
 goLogin() {
   this.router.navigate(['/login'], {
     queryParams: { returnUrl: this.router.url }
   });
+}
+
+nextSlide(): void {
+  this.currentSlide = (this.currentSlide + 1) % this.carouselSlides.length;
+}
+
+prevSlide(): void {
+  this.currentSlide =
+    (this.currentSlide - 1 + this.carouselSlides.length) % this.carouselSlides.length;
+}
+
+goToSlide(index: number): void {
+  this.currentSlide = index;
+}
+
+private startCarousel(): void {
+  this.slideTimer = setInterval(() => this.nextSlide(), 3500);
 }
 
 }

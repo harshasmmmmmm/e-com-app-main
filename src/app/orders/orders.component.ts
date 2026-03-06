@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { OrderApiService } from '../order-api.service';
 
 @Component({
@@ -15,14 +15,30 @@ export class OrdersComponent implements OnInit {
   orders: any[] = [];
   loading = false;
   errorMsg = '';
+  popupOpen = false;
+  popupTitle = '';
+  popupMessage = '';
+  popupType: 'success' | 'error' = 'success';
 
-  constructor(private orderApi: OrderApiService, private router: Router) {}
+  constructor(
+    private orderApi: OrderApiService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {}
 
   ngOnInit(): void {
     if (localStorage.getItem('role') !== 'CUSTOMER') {
       this.router.navigate(['/login']);
       return;
     }
+
+    const paymentState = this.route.snapshot.queryParamMap.get('payment');
+    if (paymentState === 'success') {
+      this.showPopup('success', 'Payment Successful', 'Your order payment is completed.');
+    } else if (paymentState === 'failed') {
+      this.showPopup('error', 'Payment Failed', 'Payment was not completed. Please retry.');
+    }
+
     this.load();
   }
 
@@ -48,7 +64,7 @@ export class OrdersComponent implements OnInit {
   goPay(order: any) {
   this.router.navigate(
     ['/payment', order.orderId],
-    { queryParams: { amount: order.orderValue } }
+    { queryParams: { amount: order.orderValue, autoPay: '1' } }
   );
 }
 cancel(order:any){
@@ -81,7 +97,7 @@ invoice(order:any){
 `Order ID: ${order.orderId}
 Product: ${order.productId}
 Qty: ${order.quantity}
-Amount: ₹${order.orderValue}
+Amount: Rs ${order.orderValue}
 Status: ${order.orderStatus}`;
 
   const blob = new Blob([text],{type:'text/plain'});
@@ -97,6 +113,23 @@ formatDate(d: string) {
     day: 'numeric',
     month: 'short',
     year: 'numeric'
+  });
+}
+
+showPopup(type: 'success' | 'error', title: string, message: string) {
+  this.popupType = type;
+  this.popupTitle = title;
+  this.popupMessage = message;
+  this.popupOpen = true;
+}
+
+closePopup() {
+  this.popupOpen = false;
+  this.router.navigate([], {
+    relativeTo: this.route,
+    queryParams: { payment: null },
+    queryParamsHandling: 'merge',
+    replaceUrl: true
   });
 }
 }

@@ -39,10 +39,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.currentPath = (this.router.url || '/').split('?')[0];
 
-    // show navbar only on login and signup
-    this.showNavbar =
-      this.currentPath === '/login' ||
-      this.currentPath === '/signup';
+    // App-level navbar hidden for auth pages and current routes.
+    // Auth screens (login/signup) use their own full-width responsive layouts.
+    this.showNavbar = false;
 
   }
 

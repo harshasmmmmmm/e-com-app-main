@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentApiService } from '../payment-api.service';
@@ -12,13 +12,19 @@ declare var Razorpay: any;
   templateUrl: './payment.component.html',
   styleUrls: ['./payment.component.css']
 })
-export class PaymentComponent {
+export class PaymentComponent implements OnInit {
 
   orderId!: number;
 
   loading = false;
+  verifying = false;
   errorMsg = '';
   successMsg = '';
+  private started = false;
+  popupOpen = false;
+  popupTitle = '';
+  popupMessage = '';
+  popupType: 'success' | 'error' = 'success';
 
   constructor(
     private route: ActivatedRoute,
@@ -28,9 +34,23 @@ export class PaymentComponent {
     this.orderId = Number(this.route.snapshot.paramMap.get('orderId'));
   }
 
+  ngOnInit(): void {
+    const autoPay = this.route.snapshot.queryParamMap.get('autoPay');
+    if (autoPay === '1' || autoPay === 'true' || autoPay == null) {
+      setTimeout(() => this.startPayment(), 0);
+    }
+  }
+
+  private startPayment(): void {
+    if (this.started) return;
+    this.started = true;
+    this.payNow();
+  }
+
   payNow() {
     this.errorMsg = '';
     this.successMsg = '';
+    this.popupOpen = false;
 
     if (!this.orderId) {
       this.errorMsg = 'Invalid orderId';
@@ -38,6 +58,7 @@ export class PaymentComponent {
     }
 
     this.loading = true;
+    this.verifying = false;
 
     // 1) backend creates Razorpay order using orderValue from order-service
     this.paymentApi.createRazorpayOrder(this.orderId).subscribe({
@@ -54,6 +75,7 @@ export class PaymentComponent {
           order_id: res.razorpayOrderId,
 
           handler: (response: any) => {
+            this.verifying = true;
             // 2) verify signature in backend + save Payment + mark order paid
             const body = {
               orderId: this.orderId,
@@ -65,22 +87,32 @@ export class PaymentComponent {
 
             this.paymentApi.verifyRazorpay(body).subscribe({
               next: (payRes) => {
+                this.verifying = false;
                 if (payRes?.status === 'SUCCESS') {
-                  this.successMsg = 'Payment SUCCESS 🎉';
-                  setTimeout(() => this.router.navigate(['/orders']), 900);
+                  this.successMsg = 'Payment SUCCESS';
+                  this.showPopup('success', 'Payment Successful', 'Your payment was completed successfully.');
+                  setTimeout(() => this.router.navigate(
+                    ['/orders'],
+                    { queryParams: { payment: 'success' } }
+                  ), 900);
                 } else {
                   this.errorMsg = 'Payment FAILED';
+                  this.showPopup('error', 'Payment Failed', 'Payment was not completed. Please try again.');
                 }
               },
               error: (err) => {
+                this.verifying = false;
                 this.errorMsg = err?.error?.message || 'Verification failed';
+                this.showPopup('error', 'Verification Failed', this.errorMsg);
               }
             });
           },
 
           modal: {
             ondismiss: () => {
-              // user closed popup
+              this.verifying = false;
+              this.errorMsg = 'Payment cancelled by user';
+              this.showPopup('error', 'Payment Cancelled', this.errorMsg);
             }
           }
         };
@@ -90,12 +122,26 @@ export class PaymentComponent {
       },
       error: (err) => {
         this.loading = false;
+        this.verifying = false;
         this.errorMsg = err?.error?.message || 'Failed to create Razorpay order';
+        this.showPopup('error', 'Payment Error', this.errorMsg);
       }
     });
+  }
+
+  showPopup(type: 'success' | 'error', title: string, message: string) {
+    this.popupType = type;
+    this.popupTitle = title;
+    this.popupMessage = message;
+    this.popupOpen = true;
+  }
+
+  closePopup() {
+    this.popupOpen = false;
   }
 
   back() {
     this.router.navigate(['/orders']);
   }
 }
+

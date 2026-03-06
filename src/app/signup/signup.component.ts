@@ -3,6 +3,7 @@ import { Router, RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-signup',
@@ -12,6 +13,7 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./signup.component.css']
 })
 export class SignupComponent {
+  private api = environment.apiUrl;
 
   form: any = {
     username: '',
@@ -47,7 +49,7 @@ export class SignupComponent {
     };
 
     // ✅ CALL GATEWAY ROUTE (NO PORT)
-    this.http.post<any>('/auth/register', body)
+    this.http.post<any>(`${this.api}/auth/register`, body)
       .subscribe({
         next: (user) => {
 

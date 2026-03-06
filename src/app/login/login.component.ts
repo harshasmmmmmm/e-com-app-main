@@ -1,22 +1,28 @@
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule,ActivatedRoute } from '@angular/router';
+import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-// import { ActivatedRoute, Router } from '@angular/router';
+import { environment } from '../environments/environment';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [RouterModule, FormsModule],
+  imports: [RouterModule, FormsModule,CommonModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-
+  private api = environment.apiUrl;
   form: any = { username: '', password: '' };
   errorMsg = '';
+  loading = false;
 
-  constructor(private http: HttpClient, private router: Router,private route: ActivatedRoute) {}
+  constructor(
+    private http: HttpClient,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {}
 
   private decodeJwtPayload(token: string): any {
     const base64Url = token.split('.')[1];
@@ -37,48 +43,84 @@ export class LoginComponent {
     const password = this.form.password || '';
 
     if (!username || !password) {
-      this.errorMsg = 'Username and password are required';
+      this.errorMsg = 'Username or password is missing.';
       return;
     }
 
-    // ✅ Call gateway route (works with Angular proxy)
-    this.http.post('/auth/login', { username, password }, { responseType: 'text' })
+    this.loading = true;
+
+    this.http.post(`${this.api}/auth/login`, { username, password }, { responseType: 'text' })
       .subscribe({
         next: (token: string) => {
-          // ✅ store JWT + username (needed for vendor profile fetch)
+          this.loading = false;
+
           localStorage.setItem('token', token);
           localStorage.setItem('username', username);
 
-          const returnUrl =
-        this.route.snapshot.queryParamMap.get('returnUrl') || '/customer';
-
-      this.router.navigateByUrl(returnUrl);
-
-          // ✅ decode payload safely
           const payload: any = this.decodeJwtPayload(token);
-
           const role = payload.role;
           const userId = payload.userId;
 
           if (role) localStorage.setItem('role', role);
           if (userId != null) localStorage.setItem('userId', String(userId));
 
-          // ✅ Optional: clear vendor cache when not vendor (prevents wrong data)
           if (role !== 'VENDOR') {
             localStorage.removeItem('vendorId');
             localStorage.removeItem('vendorName');
             localStorage.removeItem('vendorCategory');
           }
 
-          // ✅ role-based navigation
-          if (role === 'CUSTOMER') this.router.navigate(['/customer']);
-          else if (role === 'VENDOR') this.router.navigate(['/vendor']);
-          else if (role === 'ADMIN') this.router.navigate(['/admin']);
-          else this.router.navigate(['/']);
-        },
+          const returnUrl =
+            this.route.snapshot.queryParamMap.get('returnUrl') ||
+            (role === 'CUSTOMER' ? '/customer' : role === 'VENDOR' ? '/vendor' : role === 'ADMIN' ? '/admin' : '/');
 
-        error: () => {
-          this.errorMsg = 'Invalid username or password';
+          this.router.navigateByUrl(returnUrl);
+        },
+        error: (err) => {
+          this.loading = false;
+
+          const raw = String(err?.error?.message || err?.error || err?.message || '').toLowerCase();
+          const status = Number(err?.status || 0);
+
+          const looksUnregistered =
+            raw.includes('user not found') ||
+            raw.includes('username not found') ||
+            raw.includes('not registered') ||
+            raw.includes('does not exist') ||
+            raw.includes('no such user');
+
+          if (looksUnregistered) {
+            this.errorMsg = 'User is not registered. Please sign up first.';
+            return;
+          }
+
+          const looksCredentialMismatch =
+            raw.includes('bad credentials') ||
+            raw.includes('invalid password') ||
+            raw.includes('wrong password') ||
+            raw.includes('password') ||
+            raw.includes('invalid username') ||
+            raw.includes('wrong username') ||
+            raw.includes('invalid user') ||
+            raw.includes('unauthorized') ||
+            raw.includes('credentials');
+
+          if (looksCredentialMismatch) {
+            this.errorMsg = 'Username or password is wrong or mismatched.';
+            return;
+          }
+
+          if (status === 404) {
+            this.errorMsg = 'User is not registered. Please sign up first.';
+            return;
+          }
+
+          if (status === 400 || status === 401 || status === 403) {
+            this.errorMsg = 'Username or password is wrong or mismatched.';
+            return;
+          }
+
+          this.errorMsg = 'Login failed. Please try again.';
         }
       });
   }

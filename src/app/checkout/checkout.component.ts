@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CartApiService } from '../cart-api.service';
 import { ProductService } from '../product.service';
@@ -104,14 +104,20 @@ export class CheckoutComponent implements OnInit {
     return !!(this.address.fullName && this.address.mobile && this.address.house && this.address.city && this.address.pincode);
   }
 
-  placeOrder() {
-  if (this.items.length === 0) {
-    this.errorMsg = 'Cart empty';
-    return;
-  }
+  placeOrder(formRef: NgForm) {
+    if (formRef.invalid || !this.validAddress()) {
+      formRef.form.markAllAsTouched();
+      this.errorMsg = 'Please correct delivery address details.';
+      return;
+    }
 
-  this.placing = true;
-  this.errorMsg = '';
+    if (this.items.length === 0) {
+      this.errorMsg = 'Cart empty';
+      return;
+    }
+
+    this.placing = true;
+    this.errorMsg = '';
 
   // ✅ Call placeOrder for each cart item
   const calls = this.items.map(it =>

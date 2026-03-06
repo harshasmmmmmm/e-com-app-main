@@ -1,4 +1,4 @@
-<div class="page">
+<div class="page" [class.dark]="theme === 'dark'">
   <header class="topbar">
     <div class="brand">
       <div class="logo">E</div>
@@ -19,13 +19,25 @@
     </div>
 
     <div class="right">
-      <button class="icon-btn" type="button" (click)="openFavorites()">
-        <span class="icon">&#9829;</span>
+      <button class="icon-btn icon-only" type="button" (click)="toggleTheme()" [attr.aria-label]="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'" [title]="theme === 'dark' ? 'Light mode' : 'Dark mode'">
+        <svg class="icon-svg" *ngIf="theme === 'dark'" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <svg class="icon-svg" *ngIf="theme !== 'dark'" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 13a8.6 8.6 0 1 1-10-10 7 7 0 0 0 10 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+
+      <button class="icon-btn top-favorites" type="button" (click)="openFavorites()">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.7-4.2-9.1-8c-1.7-2.8-.8-6.4 2.1-7.8 2.1-1 4.5-.3 6 1.5 1.5-1.8 3.9-2.5 6-1.5 2.9 1.4 3.8 5 2.1 7.8C18.7 16.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"></path>
+        </svg>
         <span class="label">Favorites</span>
         <span class="count" *ngIf="favoritesCount > 0">{{ favoritesCount }}</span>
       </button>
 
-      <button class="icon-btn" type="button" (click)="openCart()">
+      <button class="icon-btn top-cart" type="button" (click)="openCart()">
         <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 4h2l2.2 9.2a2 2 0 0 0 2 1.5h7.9a2 2 0 0 0 2-1.6L21 7H7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
           <circle cx="10" cy="19" r="1.7" fill="currentColor"></circle>
@@ -35,35 +47,26 @@
         <span class="count" *ngIf="cartCount > 0">{{ cartCount }}</span>
       </button>
 
-     <div class="account">
+      <div class="account">
+        <button *ngIf="!isLoggedIn" class="btn" (click)="goLogin()">
+          Sign In
+        </button>
 
-  <!-- NOT LOGGED IN -->
-  <button *ngIf="!isLoggedIn" class="btn" (click)="goLogin()">
-    Sign In
-  </button>
+        <div *ngIf="isLoggedIn" class="account-menu">
+          <button class="chip" (click)="toggleMenu()">
+            Hi, {{ username }} 
+          </button>
 
-  <!-- LOGGED IN -->
-  <div *ngIf="isLoggedIn" class="account-menu">
-
-    <button class="chip" (click)="toggleMenu()">
-      Hi, {{ username }} ▼
-    </button>
-
-    <div class="dropdown" *ngIf="showMenu">
-
-      <button (click)="goOrders()">My Orders</button>
-
-      <button (click)="openFavorites()">Favorites</button>
-
-      <button (click)="logout()">Logout</button>
-
+          <div class="dropdown" *ngIf="showMenu">
+            <button (click)="goOrders()">Orders</button>
+            <button (click)="openFavorites()">Favorites</button>
+            <button (click)="openCart()">Cart</button>
+            <button (click)="toggleTheme()">Theme</button>
+            <button (click)="logout()">Logout</button>
+          </div>
+        </div>
+      </div>
     </div>
-
-  </div>
-
-</div>
-</div>
-
   </header>
 
   <section class="filters">
@@ -83,6 +86,36 @@
       <input type="checkbox" [(ngModel)]="activeOnly" (change)="applyFilters()" />
       <span>Active only</span>
     </label>
+  </section>
+
+  <section class="hero-carousel" aria-label="Promotions">
+    <div class="carousel-track" [style.transform]="'translateX(-' + (currentSlide * 100) + '%)'">
+      <article class="carousel-slide" *ngFor="let slide of carouselSlides">
+        <img [src]="slide.imageUrl" [alt]="slide.title" />
+        <div class="carousel-overlay">
+          <h3>{{ slide.title }}</h3>
+          <p>{{ slide.subtitle }}</p>
+        </div>
+      </article>
+    </div>
+
+    <button type="button" class="carousel-btn prev" (click)="prevSlide()" aria-label="Previous slide">
+      &#10094;
+    </button>
+    <button type="button" class="carousel-btn next" (click)="nextSlide()" aria-label="Next slide">
+      &#10095;
+    </button>
+
+    <div class="carousel-dots">
+      <button
+        type="button"
+        class="dot-btn"
+        *ngFor="let s of carouselSlides; let i = index"
+        [class.active]="i === currentSlide"
+        (click)="goToSlide(i)"
+        [attr.aria-label]="'Go to slide ' + (i + 1)"
+      ></button>
+    </div>
   </section>
 
   <main class="content">
@@ -106,9 +139,7 @@
             <span class="dot">|</span>
             <span class="vendor">{{ p.vendorName }}</span>
           </div>
-
           <div class="desc" title="{{ p.description }}">{{ p.description }}</div>
-
           <div class="bottom">
             <div class="price">Rs {{ p.price }}</div>
             <button class="btn" type="button" [disabled]="!p.active" (click)="addToCart(p)">
@@ -124,13 +155,45 @@
     </div>
   </main>
 
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <h4>E-Mart</h4>
+        <p>Trusted shopping with fast checkout and verified vendors.</p>
+      </div>
+      <div>
+        <h5>Customer</h5>
+        <a (click)="goOrders()">My Orders</a>
+        <a (click)="openFavorites()">Favorites</a>
+        <a (click)="openCart()">Cart</a>
+      </div>
+      <div>
+        <h5>Support</h5>
+        <a href="#">Help Center</a>
+        <a href="#">Shipping Info</a>
+        <a href="#">Returns</a>
+      </div>
+      <div>
+        <h5>Theme</h5>
+        <button class="footer-theme-btn" type="button" (click)="toggleTheme()">
+          Switch to {{ theme === 'dark' ? 'Light' : 'Dark' }} Mode
+        </button>
+      </div>
+    </div>
+    <p class="copyright">Copyright 2026 E-Mart. All rights reserved.</p>
+  </footer>
+
   <nav class="mobile-nav">
     <button type="button" class="mobile-nav-item active">
-      <span class="m-icon">&#8962;</span>
+      <svg class="m-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 11.5L12 4l9 7.5M6.5 10.2V20h11V10.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
       <span class="m-label">Home</span>
     </button>
     <button type="button" class="mobile-nav-item" (click)="openFavorites()">
-      <span class="m-icon">&#9825;</span>
+      <svg class="m-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 21s-6.7-4.2-9.1-8c-1.7-2.8-.8-6.4 2.1-7.8 2.1-1 4.5-.3 6 1.5 1.5-1.8 3.9-2.5 6-1.5 2.9 1.4 3.8 5 2.1 7.8C18.7 16.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"></path>
+      </svg>
       <span class="m-label">Fav</span>
       <span class="m-count" *ngIf="favoritesCount > 0">{{ favoritesCount }}</span>
     </button>
@@ -143,9 +206,15 @@
       <span class="m-label">Cart</span>
       <span class="m-count" *ngIf="cartCount > 0">{{ cartCount }}</span>
     </button>
-    <button type="button" class="mobile-nav-item" (click)="logout()">
-      <span class="m-icon">&#10162;</span>
-      <span class="m-label">Logout</span>
+    <button type="button" class="mobile-nav-item" (click)="toggleTheme()">
+      <svg class="m-icon-svg" *ngIf="theme === 'dark'" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle>
+        <path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <svg class="m-icon-svg" *ngIf="theme !== 'dark'" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 13a8.6 8.6 0 1 1-10-10 7 7 0 0 0 10 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <span class="m-label">Theme</span>
     </button>
   </nav>
 </div>
