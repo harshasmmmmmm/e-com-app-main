@@ -1,0 +1,138 @@
+.auth-page {
+  min-height: calc(100vh - 64px);
+  background:
+    radial-gradient(circle at 18% 14%, #e6f0ff 0%, transparent 36%),
+    radial-gradient(circle at 82% 86%, #dfe9ff 0%, transparent 34%),
+    linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.auth-layout {
+  width: min(980px, 100%);
+  display: grid;
+  grid-template-columns: 1.02fr 0.98fr;
+  gap: 28px;
+}
+
+.auth-hero {
+  border-radius: 22px;
+  border: 1px solid #d7e4f8;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 28px;
+  color: #153657;
+}
+
+.badge {
+  margin: 0 0 12px;
+  display: inline-block;
+  border-radius: 999px;
+  background: #e7f0ff;
+  color: #0f4aaa;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+}
+
+.auth-hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(30px, 4.2vw, 42px);
+  line-height: 1.08;
+}
+
+.auth-hero p {
+  margin: 0;
+  color: #3a5777;
+  line-height: 1.7;
+}
+
+.auth-card {
+  background: #fff;
+  border: 1px solid #d3e0f4;
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: 0 22px 42px rgba(17, 67, 125, 0.12);
+}
+
+.auth-card h2 {
+  margin: 0 0 18px;
+  color: #243b53;
+  font-size: 28px;
+}
+
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #34506d;
+  margin-top: 6px;
+}
+
+input {
+  width: 100%;
+  border: 1px solid #ced9ec;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+  color: #102a43;
+  background: #fcfdff;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+input:focus {
+  outline: none;
+  border-color: #6aa6ff;
+  box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.16);
+}
+
+button {
+  margin-top: 18px;
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1769e0, #0d54bb);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 13px;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+  box-shadow: 0 12px 24px rgba(23, 105, 224, 0.28);
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.error {
+  margin: 14px 0 0;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-card,
+  .auth-hero {
+    border-radius: 18px;
+    padding: 22px;
+  }
+}

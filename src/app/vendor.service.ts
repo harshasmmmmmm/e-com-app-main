@@ -1,6 +1,12 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
+
+export interface VendorDashboardDTO {
+  vendorId: number;
+  totalProductsSold: number;
+  totalOrders: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class VendorService {
@@ -12,5 +18,24 @@ export class VendorService {
 
   getVendors(): Observable<any[]> {
     return this.http.get<any[]>(`/vendors`);
+  }
+
+  getVendorByUsername(username: string): Observable<any> {
+    return this.http.get<any>(`/vendors/name/${username}`);
+  }
+
+  getVendorDashboard(vendorId: number): Observable<VendorDashboardDTO> {
+    return this.http
+      .get<any>(`/vendors/${vendorId}/dashboard`)
+      .pipe(map((res) => this.normalizeDashboard(res, vendorId)));
+  }
+
+  private normalizeDashboard(raw: any, fallbackVendorId: number): VendorDashboardDTO {
+    const payload = raw?.data ?? raw;
+    return {
+      vendorId: Number(payload?.vendorId ?? payload?.id ?? fallbackVendorId ?? 0),
+      totalProductsSold: Number(payload?.totalProductsSold ?? payload?.productsSold ?? 0),
+      totalOrders: Number(payload?.totalOrders ?? payload?.orders ?? 0)
+    };
   }
 }

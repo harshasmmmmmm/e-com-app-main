@@ -15,8 +15,8 @@ import { catchError, map, switchMap } from 'rxjs/operators';
   styleUrls: ['./cart.component.css']
 })
 export class CartComponent implements OnInit {
-
   updating = new Set<number>();
+  private pendingQty = new Map<number, number>();
 
   items: any[] = [];
   loading = false;
@@ -51,17 +51,19 @@ export class CartComponent implements OnInit {
 
     this.cartApi.myCart().pipe(
       switchMap((cartList: any[]) => {
-
-        // ✅ MERGE duplicates by productId (safety)
         const mapByProductId: Record<number, any> = {};
         for (const it of (cartList || [])) {
           const pid = Number(it.productId);
-          const qty = Number(it.quantity || 0);
+          const qty = this.toQty(it.quantity);
 
           if (!mapByProductId[pid]) {
             mapByProductId[pid] = { ...it, productId: pid, quantity: qty };
           } else {
-            mapByProductId[pid].quantity += qty;
+            // Prevent quantity inflation when backend returns duplicate rows for same product.
+            mapByProductId[pid].quantity = Math.max(
+              this.toQty(mapByProductId[pid].quantity),
+              qty
+            );
           }
         }
         this.items = Object.values(mapByProductId);
@@ -70,21 +72,22 @@ export class CartComponent implements OnInit {
           return of(this.items);
         }
 
-        // ✅ add price/productName using /products/internal/{id}
-        const calls = this.items.map(it =>
+        const calls = this.items.map((it) =>
           this.productService.getInternal(it.productId).pipe(
             map((prod: any) => ({
               ...it,
               productName: prod.productName,
-              price: Number(prod.price || 0),
+              price: Number(prod?.price ?? it?.price ?? 0),
               active: !!prod.active
             })),
-            catchError(() => of({
-              ...it,
-              productName: `Product #${it.productId}`,
-              price: 0,
-              active: false
-            }))
+            catchError(() =>
+              of({
+                ...it,
+                productName: `Product #${it.productId}`,
+                price: Number(it?.price ?? 0),
+                active: false
+              })
+            )
           )
         );
 
@@ -108,10 +111,7 @@ export class CartComponent implements OnInit {
   private calcTotals() {
     const subtotal = (this.items || []).reduce((s, it) => s + this.lineTotal(it), 0);
     this.subtotal = this.round2(subtotal);
-
-    // optional delivery (keep or remove)
     this.delivery = this.subtotal >= 999 || this.subtotal === 0 ? 0 : 49;
-
     this.total = this.round2(this.subtotal + this.delivery);
   }
 
@@ -131,54 +131,83 @@ export class CartComponent implements OnInit {
     return Math.round((value + Number.EPSILON) * 100) / 100;
   }
 
-  // ✅ + button
   inc(it: any) {
     const currentQty = this.toQty(it.quantity);
     this.setExactQuantity(it.productId, currentQty + 1);
   }
 
-  // ✅ - button
   dec(it: any) {
     const currentQty = this.toQty(it.quantity);
     this.setExactQuantity(it.productId, Math.max(1, currentQty - 1));
   }
 
-  // ✅ correct update method (NO remove+add)
   private setExactQuantity(productId: number, quantity: number) {
     const pid = Number(productId);
     const safeQty = Math.max(1, Math.min(99, this.toQty(quantity)));
 
-    // ✅ update UI instantly
-    const it = this.items.find(x => Number(x.productId) === pid);
-    if (it) it.quantity = safeQty;
+    const it = this.items.find((x) => Number(x.productId) === pid);
+    if (it) {
+      it.quantity = safeQty;
+    }
     this.calcTotals();
 
-    // ✅ prevent double clicks
-    if (this.updating.has(pid)) return;
+    this.pendingQty.set(pid, safeQty);
+    this.flushQuantityUpdate(pid);
+  }
+
+  private flushQuantityUpdate(pid: number) {
+    if (this.updating.has(pid)) {
+      return;
+    }
+
+    const nextQty = this.pendingQty.get(pid);
+    if (nextQty == null) {
+      return;
+    }
+
     this.updating.add(pid);
     this.errorMsg = '';
 
-    this.cartApi.update(pid, safeQty).subscribe({
+    this.cartApi.update(pid, nextQty).subscribe({
       next: () => {
         this.updating.delete(pid);
-        this.load(); // sync from server
+
+        const latestQueued = this.pendingQty.get(pid);
+        if (latestQueued != null && latestQueued !== nextQty) {
+          this.flushQuantityUpdate(pid);
+          return;
+        }
+
+        this.pendingQty.delete(pid);
       },
       error: () => {
         this.updating.delete(pid);
+        this.pendingQty.delete(pid);
         this.errorMsg = 'Update failed';
-        this.load(); // rollback
+        this.load();
       }
     });
   }
 
   remove(productId: number) {
+    if (!confirm('Remove this item from cart?')) {
+      return;
+    }
+
     this.cartApi.remove(productId).subscribe({
       next: () => {
         this.successMsg = 'Item removed';
         this.load();
       },
-      error: () => this.errorMsg = 'Remove failed'
+      error: () => {
+        this.errorMsg = 'Remove failed';
+        alert(this.errorMsg);
+      }
     });
+  }
+
+  isUpdating(productId: number): boolean {
+    return this.updating.has(Number(productId));
   }
 
   hideBrokenImage(event: Event) {
@@ -191,6 +220,15 @@ export class CartComponent implements OnInit {
   }
 
   checkout() {
+    if (!this.items.length) {
+      alert('Your cart is empty.');
+      return;
+    }
+
+    if (this.updating.size > 0 || this.pendingQty.size > 0) {
+      alert('Cart is updating. Please wait a moment and try checkout again.');
+      return;
+    }
     this.router.navigate(['/checkout']);
   }
-} 
+}

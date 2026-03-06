@@ -48,16 +48,16 @@
               <div class="price">Rs {{ it.price || 0 }}</div>
 
               <div class="qty">
-                <button type="button" class="qty-btn" (click)="$event.stopPropagation(); dec(it)">-</button>
+                <button type="button" class="qty-btn" [disabled]="isUpdating(it.productId) || it.quantity <= 1" (click)="$event.stopPropagation(); dec(it)">-</button>
                 <span class="qty-val">{{ it.quantity }}</span>
-                <button type="button" class="qty-btn" (click)="$event.stopPropagation(); inc(it)">+</button>
+                <button type="button" class="qty-btn" [disabled]="isUpdating(it.productId) || it.quantity >= 99" (click)="$event.stopPropagation(); inc(it)">+</button>
               </div>
 
               <div class="line-total">
                 Rs {{ lineTotal(it) }}
               </div>
 
-              <button class="link danger" (click)="remove(it.productId)">Remove</button>
+              <button class="link danger" [disabled]="isUpdating(it.productId)" (click)="remove(it.productId)">Remove</button>
             </div>
           </div>
 
@@ -87,7 +87,7 @@
         <p class="note" *ngIf="delivery === 0 && subtotal > 0">Free delivery unlocked</p>
         <p class="note" *ngIf="delivery > 0">Add Rs {{ 999 - subtotal }} more for free delivery</p>
 
-        <button class="btn primary" (click)="checkout()">Proceed to Checkout</button>
+        <button class="btn primary" [disabled]="!items.length" (click)="checkout()">Proceed to Checkout</button>
         <button class="ghost" (click)="continueShopping()">Continue Shopping</button>
       </aside>
 

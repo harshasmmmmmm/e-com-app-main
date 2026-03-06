@@ -1,1 +1,27 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global e-commerce design tokens */
+:root {
+  --color-bg: #f4f7fb;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f8fbff;
+  --color-text: #14243d;
+  --color-text-muted: #5a6c86;
+  --color-border: #dbe4f2;
+  --color-primary: #0f62fe;
+  --color-primary-strong: #0043ce;
+  --color-success: #1f9d62;
+  --color-success-soft: #e9f8f0;
+  --color-danger: #c62828;
+  --color-danger-soft: #fdeeee;
+  --shadow-card: 0 12px 28px rgba(20, 36, 61, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+}

@@ -1,62 +1,52 @@
-<div class="auth-container">
-  <div class="auth-card">
+<div class="auth-page">
+  <div class="auth-layout">
+    <section class="auth-hero">
+      <p class="badge">Almost there</p>
+      <h1>Complete your {{ role || 'user' }} profile</h1>
+      <p>These details power shipping, vendor listing, and account personalization.</p>
+    </section>
 
-    <h2>Complete Registration</h2>
+    <section class="auth-card">
+      <h2>Profile Details</h2>
 
-    <!-- CUSTOMER -->
-    <div *ngIf="role === 'CUSTOMER'">
+      <form (ngSubmit)="submit()" #registrationForm="ngForm">
+        <div *ngIf="role === 'CUSTOMER'" class="form-grid">
+          <label for="customerName">Full Name</label>
+          <input id="customerName" type="text" placeholder="Your name" [(ngModel)]="form.customerName" name="customerName" required />
 
-      <input type="text" placeholder="Name"
-             [(ngModel)]="form.customerName"
-             name="customerName">
+          <label for="customerMobile">Mobile Number</label>
+          <input id="customerMobile" type="text" placeholder="10-digit mobile" [(ngModel)]="form.mobileNumber" name="mobileNumber" required />
 
-      <input type="text" placeholder="Mobile"
-             [(ngModel)]="form.mobileNumber"
-             name="mobileNumber">
+          <label for="customerEmail">Email</label>
+          <input id="customerEmail" type="email" placeholder="you@example.com" [(ngModel)]="form.email" name="email" required />
 
-      <input type="email" placeholder="Email"
-             [(ngModel)]="form.email"
-             name="email">
+          <label for="customerAddress">Address</label>
+          <input id="customerAddress" type="text" placeholder="Delivery address" [(ngModel)]="form.address" name="address" required />
+        </div>
 
-      <input type="text" placeholder="Address"
-             [(ngModel)]="form.address"
-             name="address">
+        <div *ngIf="role === 'VENDOR'" class="form-grid">
+          <label for="vendorName">Vendor Name</label>
+          <input id="vendorName" type="text" placeholder="Store name" [(ngModel)]="form.vendorName" name="vendorName" required />
 
-    </div>
+          <label for="vendorCategory">Category</label>
+          <input id="vendorCategory" type="text" placeholder="e.g. Electronics" [(ngModel)]="form.category" name="category" required />
 
-    <!-- VENDOR -->
-    <div *ngIf="role === 'VENDOR'">
+          <label for="vendorEmail">Email</label>
+          <input id="vendorEmail" type="email" placeholder="store@example.com" [(ngModel)]="form.email" name="email" required />
 
-       <input type="text"
-         placeholder="Vendor Name"
-         [(ngModel)]="form.vendorName"
-         name="vendorName"
-         required>
+          <label for="vendorAddress">Address</label>
+          <input id="vendorAddress" type="text" placeholder="Business address" [(ngModel)]="form.address" name="address" required />
 
-  <input type="text"
-         placeholder="Category"
-         [(ngModel)]="form.category"
-         name="category"
-         required>
+          <label for="vendorMobile">Mobile Number</label>
+          <input id="vendorMobile" type="text" placeholder="Business mobile" [(ngModel)]="form.mobileNumber" name="mobileNumber" required />
+        </div>
 
-  <input type="email"
-         placeholder="Email"
-         [(ngModel)]="form.email"
-         name="email">
+        <button type="submit" [disabled]="loading || registrationForm.invalid || !role">
+          {{ loading ? 'Submitting...' : 'Submit Details' }}
+        </button>
+      </form>
 
-  <input type="text"
-         placeholder="Address"
-         [(ngModel)]="form.address"
-         name="address">
-
-  <input type="text"
-         placeholder="Mobile Number"
-         [(ngModel)]="form.mobileNumber"
-         name="mobileNumber">
-       
-    </div>
-
-    <button (click)="submit()">Submit</button>
-
+      <p class="error" *ngIf="errorMsg">{{ errorMsg }}</p>
+    </section>
   </div>
 </div>

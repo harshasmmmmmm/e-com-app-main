@@ -1,4 +1,4 @@
-<div class="auth-container">
+﻿<div class="auth-container">
   <div class="auth-shell">
     <section class="auth-visual">
       <div class="visual-badge">Secure Access</div>
@@ -22,7 +22,7 @@
         <p>Use your credentials to continue.</p>
       </div>
 
-      <form (ngSubmit)="login()">
+      <form (ngSubmit)="login()" #loginForm="ngForm">
         <label class="field">
           <span>Username</span>
           <input type="text" placeholder="e.g. alex.smith" [(ngModel)]="form.username" name="username" required />
@@ -32,11 +32,15 @@
           <input type="password" placeholder="Enter your password" [(ngModel)]="form.password" name="password" required />
         </label>
 
-        <button type="submit">Login</button>
+        <button type="submit" [disabled]="loading || loginForm.invalid">
+          {{ loading ? 'Signing in...' : 'Login' }}
+        </button>
       </form>
 
+      <p class="error" *ngIf="errorMsg">{{ errorMsg }}</p>
+
       <p class="auth-footer">
-        Don’t have an account?
+        Don't have an account?
         <a routerLink="/signup">Signup</a>
       </p>
     </div>

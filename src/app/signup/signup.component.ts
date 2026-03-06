@@ -8,10 +8,10 @@ import { CommonModule } from '@angular/common';
   selector: 'app-signup',
   standalone: true,
   imports: [FormsModule, CommonModule, RouterModule],
-  templateUrl: './signup.component.html'
+  templateUrl: './signup.component.html',
+  styleUrls: ['./signup.component.css']
 })
 export class SignupComponent {
-
   form: any = {
     username: '',
     password: '',
@@ -19,12 +19,11 @@ export class SignupComponent {
   };
 
   errorMsg = '';
+  loading = false;
 
-  constructor(private http: HttpClient,
-              private router: Router) {}
+  constructor(private http: HttpClient, private router: Router) {}
 
   register() {
-
     this.errorMsg = '';
 
     const body = {
@@ -33,23 +32,40 @@ export class SignupComponent {
       role: this.form.role
     };
 
-    // ✅ CALL GATEWAY ROUTE (NO PORT)
-    this.http.post<any>('/auth/register', body)
-      .subscribe({
-        next: (user) => {
+    if (!body.username || !body.password || !body.role) {
+      this.errorMsg = 'Please fill all required fields.';
+      alert(this.errorMsg);
+      return;
+    }
 
-          // Redirect to next registration page
-          this.router.navigate(['/registration'], {
-            state: {
-              userId: user.userId,
-              role: user.role
-            }
-          });
-        },
+    if (body.password.length < 6) {
+      this.errorMsg = 'Password must be at least 6 characters.';
+      alert(this.errorMsg);
+      return;
+    }
 
-        error: () => {
-          this.errorMsg = 'Registration failed';
-        }
-      });
+    this.loading = true;
+    this.http.post<any>('/auth/register', body).subscribe({
+      next: (user) => {
+        const role = user?.role || body.role;
+        const userId = user?.userId;
+
+        sessionStorage.setItem('pendingRegistration', JSON.stringify({ userId, role }));
+
+        this.router.navigate(['/registration'], {
+          state: {
+            userId,
+            role
+          }
+        });
+
+        this.loading = false;
+      },
+      error: () => {
+        this.errorMsg = 'Registration failed. Try a different username.';
+        this.loading = false;
+        alert(this.errorMsg);
+      }
+    });
   }
 }

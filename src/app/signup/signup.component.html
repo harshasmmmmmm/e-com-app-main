@@ -1,27 +1,44 @@
-<div class="auth-container">
-  <div class="auth-card">
-    <h2>Signup</h2>
+<div class="auth-page">
+  <div class="auth-layout">
+    <section class="auth-hero">
+      <p class="badge">E-Commerce Portal</p>
+      <h1>Create your account</h1>
+      <p>Sign up as a customer or vendor and start shopping or selling in minutes.</p>
+      <ul>
+        <li>Fast onboarding</li>
+        <li>Role-based dashboard</li>
+        <li>Secure authentication</li>
+      </ul>
+    </section>
 
-    <form (ngSubmit)="register()">
+    <section class="auth-card">
+      <h2>Sign Up</h2>
 
-      <input type="text" placeholder="Username"
-             [(ngModel)]="form.username" name="username" required />
+      <form (ngSubmit)="register()" #signupForm="ngForm">
+        <label for="username">Username</label>
+        <input id="username" type="text" placeholder="e.g. alexmart" [(ngModel)]="form.username" name="username" required />
 
-      <input type="password" placeholder="Password"
-             [(ngModel)]="form.password" name="password" required />
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Create password" [(ngModel)]="form.password" name="password" required />
 
-      <select [(ngModel)]="form.role" name="role" required>
-        <option value="">Select Role</option>
-        <option value="CUSTOMER">Customer</option>
-        <option value="VENDOR">Vendor</option>
-      </select>
+        <label for="role">Role</label>
+        <select id="role" [(ngModel)]="form.role" name="role" required>
+          <option value="">Select Role</option>
+          <option value="CUSTOMER">Customer</option>
+          <option value="VENDOR">Vendor</option>
+        </select>
 
-      <button type="submit">Register</button>
-    </form>
+        <button type="submit" [disabled]="loading || signupForm.invalid">
+          {{ loading ? 'Creating account...' : 'Create Account' }}
+        </button>
+      </form>
 
-    <p>
-      Already have an account?
-      <a routerLink="/login">Login</a>
-    </p>
+      <p class="error" *ngIf="errorMsg">{{ errorMsg }}</p>
+
+      <p class="footline">
+        Already have an account?
+        <a routerLink="/login">Login</a>
+      </p>
+    </section>
   </div>
 </div>

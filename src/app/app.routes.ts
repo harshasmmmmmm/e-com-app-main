@@ -14,26 +14,24 @@ import { PaymentComponent } from './payment/payment.component';
 import { FavoritesComponent } from './favorites/favorites.component';
 
 export const routes: Routes = [
-    {path:'login',component:LoginComponent},
-    {path:'signup',component:SignupComponent},
-    {path: 'registration', component:RegistrationComponent},
-    {path:'customer',component:CustomerComponent},
-    // {path:'vendor',component:VendorComponent},
-    {path:'admin',component:AdminComponent},
-     { path: 'cart', component: CartComponent },
-    {
-  path: 'vendor',
-  component: VendorComponent,
-  children: [
-    { path: 'products/add', component: ProductAddComponent },
-    { path: 'products/edit/:id', component: ProductEditComponent }
-  ]
-},
-
-
-{ path: 'orders', component: OrdersComponent },
-{ path: 'checkout', component: CheckoutComponent },
-{ path: 'payment/:orderId', component: PaymentComponent },
-{ path: 'favorites', component: FavoritesComponent },
-
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: 'login', component: LoginComponent },
+  { path: 'signup', component: SignupComponent },
+  { path: 'registration', component: RegistrationComponent },
+  { path: 'customer', component: CustomerComponent },
+  { path: 'admin', component: AdminComponent },
+  { path: 'cart', component: CartComponent },
+  {
+    path: 'vendor',
+    component: VendorComponent,
+    children: [
+      { path: 'products/add', component: ProductAddComponent },
+      { path: 'products/edit/:id', component: ProductEditComponent }
+    ]
+  },
+  { path: 'orders', component: OrdersComponent },
+  { path: 'checkout', component: CheckoutComponent },
+  { path: 'payment/:orderId', component: PaymentComponent },
+  { path: 'favorites', component: FavoritesComponent },
+  { path: '**', redirectTo: 'login' }
 ];

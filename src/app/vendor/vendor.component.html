@@ -1,18 +1,33 @@
-<div class="vendor-shell">
+﻿<div class="vendor-shell">
   <section class="vendor-hero">
     <div class="hero-copy">
       <p class="eyebrow">Control Center</p>
       <h2>Vendor Dashboard</h2>
-      <p class="hero-subtitle">Welcome {{ username }} <span class="dot">�</span> Store: {{ vendorName }}</p>
+      <p class="hero-subtitle">Welcome {{ username }} <span class="dot">•</span> Store: {{ vendorName || 'Not Linked' }}</p>
     </div>
 
     <div class="hero-actions">
-      <button class="btn btn-primary" (click)="goAddProduct()">Add Product</button>
-      <button class="btn btn-neutral" (click)="loadMyProducts()">Refresh</button>
+      <button class="btn btn-primary" (click)="openAddProductModal()">Add Product</button>
+      <button class="btn btn-neutral" (click)="loadAllData()">Refresh</button>
       <button class="btn btn-danger" (click)="logout()">Logout</button>
     </div>
   </section>
 
+  <section class="stats-grid">
+    <article class="stat-card">
+      <p class="stat-label">Total Orders</p>
+      <p class="stat-value" *ngIf="!dashboardLoading">{{ dashboard?.totalOrders ?? 0 }}</p>
+      <p class="stat-loading" *ngIf="dashboardLoading">Loading...</p>
+    </article>
+
+    <article class="stat-card">
+      <p class="stat-label">Products Sold</p>
+      <p class="stat-value" *ngIf="!dashboardLoading">{{ dashboard?.totalProductsSold ?? 0 }}</p>
+      <p class="stat-loading" *ngIf="dashboardLoading">Loading...</p>
+    </article>
+  </section>
+
+  <p *ngIf="dashboardErrorMsg" class="status status-error">{{ dashboardErrorMsg }}</p>
   <p *ngIf="errorMsg" class="status status-error">{{ errorMsg }}</p>
   <p *ngIf="successMsg" class="status status-success">{{ successMsg }}</p>
 
@@ -72,9 +87,72 @@
   <section *ngIf="loaded && products.length === 0" class="empty-state">
     <h3>No products yet</h3>
     <p>Start by adding your first product to your catalog.</p>
-    <button class="btn btn-primary" (click)="goAddProduct()">Add Product</button>
+    <button class="btn btn-primary" (click)="openAddProductModal()">Add Product</button>
+  </section>
+
+  <section *ngIf="showAddProductModal" class="modal-overlay" (click)="closeAddProductModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow">Catalog</p>
+          <h3>Add Product</h3>
+          <p class="modal-sub">Create a new product with details and optional image.</p>
+        </div>
+        <button class="icon-close" type="button" (click)="closeAddProductModal()">x</button>
+      </header>
+
+      <form class="add-form" (ngSubmit)="submitAddProduct()">
+        <div class="field-grid">
+          <label class="field">
+            <span>Product Name</span>
+            <input name="productName" [(ngModel)]="addForm.productName" placeholder="Enter product name" required />
+          </label>
+
+          <label class="field">
+            <span>Category</span>
+            <input name="category" [(ngModel)]="addForm.category" placeholder="e.g. Electronics" />
+          </label>
+
+          <label class="field field-full">
+            <span>Description</span>
+            <textarea name="description" [(ngModel)]="addForm.description" placeholder="Write a short product description" required></textarea>
+          </label>
+
+          <label class="field">
+            <span>Price</span>
+            <input
+              type="number"
+              name="price"
+              [(ngModel)]="addForm.price"
+              placeholder="0"
+              min="0"
+              step="0.01"
+              required />
+          </label>
+
+          <label class="field file-field">
+            <span>Upload Image</span>
+            <input type="file" accept="image/*" (change)="onFileChange($event)" />
+          </label>
+        </div>
+
+        <div *ngIf="previewUrl" class="preview-card">
+          <p>Image Preview</p>
+          <img [src]="previewUrl" alt="Selected product preview" />
+        </div>
+
+        <p *ngIf="modalErrorMsg" class="status status-error">{{ modalErrorMsg }}</p>
+        <p *ngIf="modalSuccessMsg" class="status status-success">{{ modalSuccessMsg }}</p>
+
+        <div class="modal-actions">
+          <button class="btn btn-neutral" type="button" (click)="closeAddProductModal()">Cancel</button>
+          <button class="btn btn-primary" type="submit" [disabled]="addLoading">
+            {{ addLoading ? 'Saving...' : 'Save Product' }}
+          </button>
+        </div>
+      </form>
+    </div>
   </section>
 
   <router-outlet></router-outlet>
 </div>
-

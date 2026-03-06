@@ -146,9 +146,14 @@ export class CustomerComponent implements OnInit {
     this.router.navigate(['/login']);
   }
   addToCart(p: ProductResponse): void {
+    if (!p?.active) {
+      alert('This product is currently unavailable.');
+      return;
+    }
+
     this.cartApi.add(p.productId, 1).subscribe({
       next: () => this.syncHeaderCounts(),
-      error: () => alert('Add to cart failed')
+      error: () => alert('Add to cart failed. Please try again.')
     });
   }
 }
