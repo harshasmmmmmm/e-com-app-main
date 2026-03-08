@@ -13,12 +13,14 @@ import { CheckoutComponent } from './checkout/checkout.component';
 import { PaymentComponent } from './payment/payment.component';
 import { FavoritesComponent } from './favorites/favorites.component';
 import { authGuard } from './auth.guard';
+import { ChatBotComponent } from './chat/chat.component';
 
 export const routes: Routes = [
 
   { path: '', redirectTo: 'customer', pathMatch: 'full' },
 
   { path: 'customer', component: CustomerComponent },
+  { path: 'chat', component: ChatBotComponent },
 
   { path: 'login', component: LoginComponent },
   { path: 'signup', component: SignupComponent },

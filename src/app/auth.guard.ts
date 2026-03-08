@@ -1,11 +1,12 @@
 import { CanActivateFn, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { inject } from '@angular/core';
 import { jwtDecode } from 'jwt-decode';
+import { ToastService } from './toast/toast.service';
 
 export const authGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
 
   const router = inject(Router);
-
+  const toastService = inject(ToastService);
   const token = localStorage.getItem('token');
 
   if (!token) {
@@ -26,7 +27,7 @@ export const authGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: R
       localStorage.removeItem('token');
       localStorage.removeItem('role');
 
-      alert("Session expired. Please login again.");
+      toastService.error("Session expired. Please login again.");
 
       router.navigate(['/login'], {
         queryParams: { returnUrl: state.url }

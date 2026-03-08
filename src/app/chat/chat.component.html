@@ -1,0 +1,56 @@
+<!-- Chat Button -->
+<div class="chat-icon" (click)="toggleChat()">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+  </svg>
+</div>
+
+<!-- Chat Window -->
+<div class="chat-box" *ngIf="open">
+
+  <div class="chat-header">
+    E-Mart Support
+    <span class="close-btn" (click)="toggleChat()">✕</span>
+  </div>
+
+  <div class="chat-body">
+
+    <div *ngFor="let msg of messages">
+
+      <div *ngIf="msg.sender==='user'" class="user-msg">
+        {{msg.text}}
+      </div>
+
+      <div *ngIf="msg.sender==='bot'" class="bot-msg">
+        {{msg.text}}
+      </div>
+
+    </div>
+
+    <!-- Quick Options -->
+    <div *ngIf="messages.length > 0 && messages[messages.length - 1].sender === 'bot'" class="quick-options">
+      <p class="quick-label">Quick Options:</p>
+      <div class="options-grid">
+        <button 
+          *ngFor="let option of quickOptions" 
+          class="quick-btn"
+          (click)="sendQuickOption(option)">
+          {{option}}
+        </button>
+      </div>
+    </div>
+
+
+  <div class="chat-input">
+
+    <input
+      [(ngModel)]="userInput"
+      placeholder="Ask something..."
+      (keyup.enter)="sendMessage()"
+    />
+
+    <button (click)="sendMessage()">Send</button>
+
+  </div>
+
+</div>
