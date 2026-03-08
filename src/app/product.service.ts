@@ -13,6 +13,15 @@ export interface ProductCreateRequest {
 
 export interface ProductUpdateRequest extends ProductCreateRequest {}
 
+export interface ProductReviewDto {
+  reviewId: number;
+  productId: number;
+  username: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
 export interface ProductResponse {
   productId: number;
   productName: string;
@@ -22,11 +31,13 @@ export interface ProductResponse {
   vendorName: string;
   category: string;
   active: boolean;
+  averageRating?: number;
+  reviewCount?: number;
+  reviews?: ProductReviewDto[];
 }
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
-  
   constructor(private http: HttpClient) {}
 
   getByVendorName(vendorName: string): Observable<ProductResponse[]> {

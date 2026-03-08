@@ -48,6 +48,10 @@
             Invoice
           </button>
 
+          <button (click)="toggleReviews(o)" *ngIf="o.paid">
+            {{ reviewOpenForOrderId === o.orderId ? 'Hide Reviews' : 'Reviews' }}
+          </button>
+
         </div>
 
       </div>
@@ -93,6 +97,12 @@
       </div>
 
     </div>
+
+    <app-review
+      *ngIf="reviewOpenForOrderId === o.orderId"
+      [productId]="o.productId"
+      [allowAdd]="o.paid">
+    </app-review>
 
   </div>
 

@@ -473,6 +473,7 @@
   border: 1px solid #e5e7eb;
   border-radius: 18px;
   overflow: hidden;
+  cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 .card:hover{
@@ -602,4 +603,163 @@
 
 .dropdown button:hover {
   background: #f5f5f5;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(17, 24, 39, 0.66);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+}
+
+.modal {
+  width: min(980px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  background: #fff;
+  border-radius: 20px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 18px 44px rgba(17, 24, 39, 0.28);
+  padding: 18px;
+  position: relative;
+}
+
+.close-btn {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.modal-image-wrap {
+  min-height: 360px;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.modal-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.modal-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-name {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  padding-right: 38px;
+}
+
+.modal-meta {
+  color: #6b7280;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.modal-rating {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.stars {
+  color: #d97706;
+  letter-spacing: 0.8px;
+}
+
+.rating-text {
+  color: #4b5563;
+  font-size: 14px;
+}
+
+.modal-price {
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.modal-description {
+  color: #374151;
+  line-height: 1.5;
+}
+
+.inbox-modal {
+  width: min(760px, 100%);
+}
+
+.inbox-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.inbox-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 10px;
+  background: #fff;
+}
+
+.inbox-title {
+  font-weight: 800;
+  color: #111827;
+}
+
+.inbox-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.inbox-body {
+  margin-top: 8px;
+  color: #111827;
+  line-height: 1.4;
+}
+
+.inbox-footer {
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .modal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-image-wrap {
+    min-height: 260px;
+  }
 }

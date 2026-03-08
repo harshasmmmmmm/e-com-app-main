@@ -35,6 +35,12 @@
         <span class="count" *ngIf="cartCount > 0">{{ cartCount }}</span>
       </button>
 
+      <button class="icon-btn" type="button" (click)="openInbox()">
+        <span class="icon">&#9993;</span>
+        <span class="label">Inbox</span>
+        <span class="count" *ngIf="unreadInboxCount > 0">{{ unreadInboxCount }}</span>
+      </button>
+
      <div class="account">
 
   <!-- NOT LOGGED IN -->
@@ -54,6 +60,7 @@
       <button (click)="goOrders()">My Orders</button>
 
       <button (click)="openFavorites()">Favorites</button>
+      <button (click)="openInbox()">Inbox</button>
 
       <button (click)="logout()">Logout</button>
 
@@ -90,9 +97,12 @@
     <div class="state error" *ngIf="errorMsg">{{ errorMsg }}</div>
 
     <div class="grid" *ngIf="!loading && view.length > 0">
-      <div class="card" *ngFor="let p of view">
+      <div
+        class="card"
+        *ngFor="let p of view"
+        (click)="openProductDetails(p)">
         <div class="img-wrap">
-          <button type="button" class="fav-btn" (click)="toggleFavorite(p)">
+          <button type="button" class="fav-btn" (click)="$event.stopPropagation(); toggleFavorite(p)">
             <span [innerHTML]="isFavorite(p.productId) ? '&#9829;' : '&#9825;'"></span>
           </button>
           <img [src]="productService.imageUrl(p.productId)" alt="product" (error)="hideBrokenImage($event)" />
@@ -111,7 +121,7 @@
 
           <div class="bottom">
             <div class="price">Rs {{ p.price }}</div>
-            <button class="btn" type="button" [disabled]="!p.active" (click)="addToCart(p)">
+            <button class="btn" type="button" [disabled]="!p.active" (click)="$event.stopPropagation(); addToCart(p)">
               Add to Cart
             </button>
           </div>
@@ -123,6 +133,74 @@
       No products found.
     </div>
   </main>
+
+  <div class="overlay" *ngIf="selectedProduct" (click)="closeProductDetails()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <button class="close-btn" type="button" (click)="closeProductDetails()">x</button>
+
+      <div class="modal-grid">
+        <div class="modal-image-wrap">
+          <img
+            class="modal-image"
+            [src]="productService.imageUrl(selectedProduct.productId)"
+            [alt]="selectedProduct.productName"
+            (error)="hideBrokenImage($event)" />
+        </div>
+
+        <div class="modal-info">
+          <div class="modal-name">{{ selectedProduct.productName }}</div>
+          <div class="modal-meta">
+            <span>{{ selectedProduct.category }}</span>
+            <span>|</span>
+            <span>By {{ selectedProduct.vendorName }}</span>
+          </div>
+
+          <div class="modal-rating">
+            <span class="stars">{{ ratingStars(selectedProduct.averageRating) }}</span>
+            <span class="rating-text">
+              {{ selectedProduct.averageRating ?? 0 | number:'1.1-1' }} ({{ selectedProduct.reviewCount ?? 0 }} reviews)
+            </span>
+          </div>
+
+          <div class="modal-price">Rs {{ selectedProduct.price }}</div>
+          <div class="modal-description">{{ selectedProduct.description }}</div>
+
+          <button class="btn" type="button" [disabled]="!selectedProduct.active" (click)="addToCart(selectedProduct)">
+            {{ selectedProduct.active ? 'Add to Cart' : 'Unavailable' }}
+          </button>
+        </div>
+      </div>
+
+      <app-review [productId]="selectedProduct.productId" [allowAdd]="isLoggedIn"></app-review>
+    </div>
+  </div>
+
+  <div class="overlay" *ngIf="inboxOpen" (click)="closeInbox()">
+    <div class="modal inbox-modal" (click)="$event.stopPropagation()">
+      <button class="close-btn" type="button" (click)="closeInbox()">x</button>
+      <div class="modal-name">Inbox</div>
+      <div class="state" *ngIf="loadingInbox">Loading messages...</div>
+      <div class="state error" *ngIf="inboxError">{{ inboxError }}</div>
+
+      <div class="inbox-list" *ngIf="!loadingInbox && !inboxError && inboxMessages.length > 0">
+        <article class="inbox-item" *ngFor="let msg of inboxMessages">
+          <div class="inbox-title">{{ msg.title || 'Admin Update' }}</div>
+          <div class="inbox-meta">
+            Product #{{ msg.productId }} | Review #{{ msg.reviewId }}
+          </div>
+          <div class="inbox-body">{{ msg.message }}</div>
+          <div class="inbox-footer">
+            <span>By {{ msg.createdByAdmin || 'Admin' }}</span>
+            <span>{{ msg.createdAt | date:'medium' }}</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="state" *ngIf="!loadingInbox && !inboxError && inboxMessages.length === 0">
+        No inbox messages.
+      </div>
+    </div>
+  </div>
 
   <nav class="mobile-nav">
     <button type="button" class="mobile-nav-item active">

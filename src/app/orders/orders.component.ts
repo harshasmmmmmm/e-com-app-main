@@ -2,11 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { OrderApiService } from '../order-api.service';
+import { ReviewComponent } from '../review/review.component';
 
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ReviewComponent],
   templateUrl: './orders.component.html',
   styleUrls: ['./orders.component.css']
 })
@@ -15,6 +16,7 @@ export class OrdersComponent implements OnInit {
   orders: any[] = [];
   loading = false;
   errorMsg = '';
+  reviewOpenForOrderId: number | null = null;
 
   constructor(private orderApi: OrderApiService, private router: Router) {}
 
@@ -98,5 +100,12 @@ formatDate(d: string) {
     month: 'short',
     year: 'numeric'
   });
+}
+
+toggleReviews(order: any) {
+  if (!order?.paid) return;
+  this.reviewOpenForOrderId = this.reviewOpenForOrderId === order.orderId
+    ? null
+    : order.orderId;
 }
 }

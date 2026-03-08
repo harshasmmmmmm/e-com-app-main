@@ -1,1 +1,255 @@
-<p>admin works!</p>
+<section class="admin-page">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="brand-text">
+        <div class="title">E-Commerce Portal</div>
+        <div class="subtitle">Admin Workspace</div>
+      </div>
+    </div>
+
+    <nav class="top-actions">
+      <button type="button" class="nav-btn" (click)="goToCustomerHome()">Customer Home</button>
+      <button type="button" class="nav-btn logout" (click)="logout()">Logout</button>
+    </nav>
+  </header>
+
+  <header class="admin-header">
+    <div>
+      <h1>Admin Console</h1>
+      <p>Manage products, vendors, customers, orders, and payments.</p>
+    </div>
+    <button class="refresh-btn" type="button" (click)="refreshAll()">Refresh All</button>
+  </header>
+
+  <section class="summary-grid">
+    <article class="summary-card">
+      <h2>Products</h2>
+      <p>{{ products.length }}</p>
+    </article>
+    <article class="summary-card">
+      <h2>Vendors</h2>
+      <p>{{ vendors.length }}</p>
+    </article>
+    <article class="summary-card">
+      <h2>Customers</h2>
+      <p>{{ customers.length }}</p>
+    </article>
+    <article class="summary-card">
+      <h2>Orders</h2>
+      <p>{{ orders.length }}</p>
+    </article>
+    <article class="summary-card">
+      <h2>Payments</h2>
+      <p>{{ payments.length }}</p>
+    </article>
+    <article class="summary-card">
+      <h2>Reviews</h2>
+      <p>{{ reviews.length }}</p>
+    </article>
+  </section>
+
+  <nav class="tab-row" aria-label="Admin sections">
+    <button type="button" [class.active]="activeTab === 'products'" (click)="setTab('products')">Products</button>
+    <button type="button" [class.active]="activeTab === 'vendors'" (click)="setTab('vendors')">Vendors</button>
+    <button type="button" [class.active]="activeTab === 'customers'" (click)="setTab('customers')">Customers</button>
+    <button type="button" [class.active]="activeTab === 'orders'" (click)="setTab('orders')">Orders</button>
+    <button type="button" [class.active]="activeTab === 'payments'" (click)="setTab('payments')">Payments</button>
+    <button type="button" [class.active]="activeTab === 'reviews'" (click)="setTab('reviews')">Reviews</button>
+  </nav>
+
+  <p class="action-note" *ngIf="actionMessage">{{ actionMessage }}</p>
+
+  <section class="panel" *ngIf="activeTab === 'products'">
+    <p class="state-note" *ngIf="loadingProducts">Loading products...</p>
+    <p class="state-note error" *ngIf="productsError">{{ productsError }}</p>
+
+    <table class="data-table" *ngIf="!loadingProducts && !productsError && products.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Product Name</th>
+          <th>Price</th>
+          <th>Vendor ID</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let product of products">
+          <td>{{ product.productId }}</td>
+          <td>{{ product.productName }}</td>
+          <td>{{ product.price | currency: 'INR' }}</td>
+          <td>{{ product.vendorId }}</td>
+          <td>
+            <span class="badge" [class.active]="product.active" [class.inactive]="!product.active">
+              {{ product.active ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td class="actions">
+            <button type="button" class="approve-btn" (click)="approve(product.productId)">Approve</button>
+            <button type="button" class="disapprove-btn" (click)="disapprove(product.productId)">Disapprove</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="state-note" *ngIf="!loadingProducts && !productsError && products.length === 0">No products found.</p>
+  </section>
+
+  <section class="panel" *ngIf="activeTab === 'vendors'">
+    <p class="state-note" *ngIf="loadingVendors">Loading vendors...</p>
+    <p class="state-note error" *ngIf="vendorsError">{{ vendorsError }}</p>
+
+    <table class="data-table" *ngIf="!loadingVendors && !vendorsError && vendors.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Vendor Name</th>
+          <th>Email</th>
+          <th>Mobile</th>
+          <th>Category</th>
+          <th>Address</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let vendor of vendors">
+          <td>{{ vendor.id }}</td>
+          <td>{{ vendor.vendorName }}</td>
+          <td>{{ vendor.email }}</td>
+          <td>{{ vendor.mobileNumber }}</td>
+          <td>{{ vendor.category }}</td>
+          <td>{{ vendor.address }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="state-note" *ngIf="!loadingVendors && !vendorsError && vendors.length === 0">No vendors found.</p>
+  </section>
+
+  <section class="panel" *ngIf="activeTab === 'customers'">
+    <p class="state-note" *ngIf="loadingCustomers">Loading customers...</p>
+    <p class="state-note error" *ngIf="customersError">{{ customersError }}</p>
+
+    <table class="data-table" *ngIf="!loadingCustomers && !customersError && customers.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Customer Name</th>
+          <th>Email</th>
+          <th>Mobile</th>
+          <th>Address</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let customer of customers">
+          <td>{{ customer.id }}</td>
+          <td>{{ customer.customerName }}</td>
+          <td>{{ customer.email }}</td>
+          <td>{{ customer.mobileNumber }}</td>
+          <td>{{ customer.address }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="state-note" *ngIf="!loadingCustomers && !customersError && customers.length === 0">No customers found.</p>
+  </section>
+
+  <section class="panel" *ngIf="activeTab === 'orders'">
+    <p class="state-note" *ngIf="loadingOrders">Loading orders...</p>
+    <p class="state-note error" *ngIf="ordersError">{{ ordersError }}</p>
+
+    <table class="data-table" *ngIf="!loadingOrders && !ordersError && orders.length > 0">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>User ID</th>
+          <th>Product ID</th>
+          <th>Quantity</th>
+          <th>Order Value</th>
+          <th>Status</th>
+          <th>Paid</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of orders">
+          <td>{{ order.orderId }}</td>
+          <td>{{ order.userId }}</td>
+          <td>{{ order.productId }}</td>
+          <td>{{ order.quantity }}</td>
+          <td>{{ order.orderValue | currency: 'INR' }}</td>
+          <td>{{ order.orderStatus }}</td>
+          <td>
+            <span class="badge" [class.active]="order.paid" [class.inactive]="!order.paid">
+              {{ order.paid ? 'Yes' : 'No' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="state-note" *ngIf="!loadingOrders && !ordersError && orders.length === 0">No orders found.</p>
+  </section>
+
+  <section class="panel" *ngIf="activeTab === 'payments'">
+    <p class="state-note" *ngIf="loadingPayments">Loading payments...</p>
+    <p class="state-note error" *ngIf="paymentsError">{{ paymentsError }}</p>
+
+    <table class="data-table" *ngIf="!loadingPayments && !paymentsError && payments.length > 0">
+      <thead>
+        <tr>
+          <th>Payment ID</th>
+          <th>Order ID</th>
+          <th>User ID</th>
+          <th>Amount</th>
+          <th>Mode</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Reference</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let payment of payments">
+          <td>{{ payment.paymentId }}</td>
+          <td>{{ payment.orderId }}</td>
+          <td>{{ payment.userId }}</td>
+          <td>{{ payment.amount | currency: 'INR' }}</td>
+          <td>{{ payment.mode }}</td>
+          <td>{{ payment.status }}</td>
+          <td>{{ payment.paymentDate | date: 'medium' }}</td>
+          <td>{{ payment.referenceId || '-' }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="state-note" *ngIf="!loadingPayments && !paymentsError && payments.length === 0">No payments found.</p>
+  </section>
+
+  <section class="panel" *ngIf="activeTab === 'reviews'">
+    <p class="state-note" *ngIf="loadingReviews">Loading reviews...</p>
+    <p class="state-note error" *ngIf="reviewsError">{{ reviewsError }}</p>
+
+    <table class="data-table" *ngIf="!loadingReviews && !reviewsError && reviews.length > 0">
+      <thead>
+        <tr>
+          <th>Review ID</th>
+          <th>Product ID</th>
+          <th>Username</th>
+          <th>Rating</th>
+          <th>Comment</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let review of reviews">
+          <td>{{ review.reviewId }}</td>
+          <td>{{ review.productId }}</td>
+          <td>{{ review.username }}</td>
+          <td>{{ review.rating }}/5</td>
+          <td>{{ review.comment || '-' }}</td>
+          <td>{{ review.createdAt | date: 'medium' }}</td>
+          <td class="actions">
+            <button type="button" class="reject-btn" (click)="rejectReview(review.reviewId)">Reject</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="state-note" *ngIf="!loadingReviews && !reviewsError && reviews.length === 0">No reviews found.</p>
+  </section>
+</section>

@@ -1,0 +1,85 @@
+<div class="review-box">
+  <div class="top">
+    <div class="heading">Reviews</div>
+    <div class="avg">Average: {{ averageRating | number:'1.1-1' }} / 5</div>
+  </div>
+
+  <div class="state" *ngIf="loading">Loading reviews...</div>
+  <div class="state error" *ngIf="errorMsg">{{ errorMsg }}</div>
+  <div class="state success" *ngIf="successMsg">{{ successMsg }}</div>
+
+  <div class="ai-summary" *ngIf="!loading && reviews.length > 0 && summaryGenerated">
+    <div class="ai-title">AI Summary</div>
+
+    <div class="ai-col">
+      <div class="ai-label good">Good things customers mention</div>
+      <ul *ngIf="summaryGood.length > 0; else noGood">
+        <li *ngFor="let item of summaryGood">{{ item }}</li>
+      </ul>
+      <ng-template #noGood>
+        <p class="empty-line">Mostly positive ratings, but not enough detail to extract themes.</p>
+      </ng-template>
+    </div>
+
+    <div class="ai-col">
+      <div class="ai-label bad">Common complaints</div>
+      <ul *ngIf="summaryBad.length > 0; else noBad">
+        <li *ngFor="let item of summaryBad">{{ item }}</li>
+      </ul>
+      <ng-template #noBad>
+        <p class="empty-line">No clear negative trend in current reviews.</p>
+      </ng-template>
+    </div>
+  </div>
+
+  <div class="add" *ngIf="canAdd">
+    <label>
+      Rating
+      <select [(ngModel)]="rating">
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="4">4</option>
+        <option [ngValue]="3">3</option>
+        <option [ngValue]="2">2</option>
+        <option [ngValue]="1">1</option>
+      </select>
+    </label>
+
+    <label>
+      Comment
+      <textarea
+        [(ngModel)]="comment"
+        rows="2"
+        maxlength="500"
+        placeholder="Write your review"></textarea>
+    </label>
+
+    <button type="button" class="btn" [disabled]="submitting" (click)="addReview()">
+      {{ submitting ? 'Submitting...' : 'Submit Review' }}
+    </button>
+  </div>
+
+  <div class="list" *ngIf="!loading && reviews.length > 0">
+    <div class="item" *ngFor="let r of reviews">
+      <div class="head">
+        <span class="user">{{ r.username }}</span>
+        <div class="head-right">
+          <span class="stars">{{ asStars(r.rating) }}</span>
+          <button
+            *ngIf="canDelete(r)"
+            type="button"
+            class="delete-btn"
+            [disabled]="deletingReviewId === r.reviewId"
+            (click)="deleteReview(r)">
+            {{ deletingReviewId === r.reviewId ? 'Deleting...' : 'Delete' }}
+          </button>
+        </div>
+      </div>
+      <div class="comment">{{ r.comment || 'No comment' }}</div>
+      <div class="date">{{ r.createdAt | date:'medium' }}</div>
+    </div>
+  </div>
+
+  <div class="state" *ngIf="!loading && reviews.length === 0">
+    No reviews yet.
+  </div>
+</div>

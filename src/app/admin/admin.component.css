@@ -1,0 +1,273 @@
+.admin-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  gap: 18px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #0b3f3b, #0e6f68);
+  box-shadow: 0 12px 28px rgba(12, 32, 28, 0.22);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.1rem;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.brand-text {
+  color: #ffffff;
+}
+
+.title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.nav-btn.logout {
+  border-color: #ffd9b0;
+  background: #ffb347;
+  color: #2c1f10;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 20px;
+  background: linear-gradient(140deg, #ffffff, #f6f8f4);
+  border: 1px solid #dae4dc;
+  box-shadow: 0 14px 34px rgba(14, 31, 28, 0.08);
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: #112f2a;
+}
+
+.admin-header p {
+  margin: 8px 0 0;
+  color: #48635e;
+}
+
+.refresh-btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #0b3f3b, #0e6f68);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.summary-card {
+  border: 1px solid #d8e3dc;
+  border-radius: 16px;
+  background: #ffffff;
+  padding: 14px;
+  box-shadow: 0 10px 24px rgba(14, 31, 28, 0.05);
+}
+
+.summary-card h2 {
+  margin: 0;
+  font-size: 0.88rem;
+  letter-spacing: 0.5px;
+  color: #4b6762;
+  text-transform: uppercase;
+}
+
+.summary-card p {
+  margin: 8px 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #123833;
+}
+
+.tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tab-row button {
+  border: 1px solid #bfd1c7;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #23433e;
+  font-weight: 700;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.tab-row button.active {
+  color: #fff;
+  border-color: #0d615b;
+  background: linear-gradient(135deg, #0b3f3b, #0e6f68);
+}
+
+.action-note {
+  margin: 0;
+  color: #0d615b;
+  font-weight: 600;
+}
+
+.panel {
+  border: 1px solid #d8e3dc;
+  border-radius: 18px;
+  background: #fff;
+  padding: 16px;
+  box-shadow: 0 10px 24px rgba(14, 31, 28, 0.06);
+  overflow: auto;
+}
+
+.state-note {
+  margin: 0;
+  color: #46615c;
+}
+
+.state-note.error {
+  color: #b23737;
+}
+
+.data-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+}
+
+.data-table th {
+  text-align: left;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  background: #f2f7f4;
+  color: #355450;
+}
+
+.data-table th,
+.data-table td {
+  border-bottom: 1px solid #e6eeea;
+  padding: 10px;
+}
+
+.data-table tr:hover td {
+  background: #f8fbf9;
+}
+
+.badge {
+  display: inline-block;
+  min-width: 72px;
+  text-align: center;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge.active {
+  color: #0f6b48;
+  background: #e5f7ef;
+}
+
+.badge.inactive {
+  color: #8e2f2f;
+  background: #fdecec;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.approve-btn,
+.disapprove-btn,
+.reject-btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.approve-btn {
+  background: #147853;
+}
+
+.disapprove-btn {
+  background: #a93535;
+}
+
+.reject-btn {
+  background: #b45309;
+}
+
+@media (max-width: 980px) {
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
